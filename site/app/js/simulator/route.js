@@ -165,7 +165,7 @@ function buildFlight(route, routeCaps, terrain) {
   /* Orientation: nose heading (track + crab into the crosswind), pitch from the
      acceleration and roll from the turn, all taken from the model.
 
-     Axis convention (verified on the running Cesium 1.98 Model): Cesium's
+     Axis convention (verified on a running Cesium Model): Cesium's
      axis-correction matrix maps glTF +Z (the nose) onto the model's local
      +X. headingPitchRollQuaternion(H) points +X at azimuth 90° + H, so
      heading H = nose bearing − 90°. Positive pitch lifts the nose, positive

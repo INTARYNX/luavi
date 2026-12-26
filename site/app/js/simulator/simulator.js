@@ -59,16 +59,20 @@ export function getDroneModelUri() {
   return Promise.resolve(CONFIG.droneModel);
 }
 
-window.addEventListener('load', () => {
-  initCesium();
+/* The planner sends the flight as soon as the page has loaded, possibly before
+   the terrain has: the message waits for the viewer. */
+const viewerReady = new Promise((resolve) => window.addEventListener('load', resolve)).then(initCesium);
+
+viewerReady.then(() => {
   if (window.parent !== window) {
     window.parent.postMessage({ type: 'previewReady' }, '*');
     window.focus();
   }
 });
 
-window.addEventListener('message', (e) => {
+window.addEventListener('message', async (e) => {
   if (e.data && e.data.type === 'flightData') {
+    await viewerReady;
     fd = e.data.payload;
     isFreeFlight = !!(
       fd &&
@@ -101,9 +105,21 @@ export function setStatus(text, color) {
   el.style.color = color || '#7cb87c';
 }
 
-function initCesium() {
+/* World terrain from Cesium ion. The route is sampled on it, so it has to be
+   there before the viewer is used; without it the globe stays flat. */
+async function loadTerrain() {
+  try {
+    return await Cesium.createWorldTerrainAsync();
+  } catch (e) {
+    console.warn('World terrain failed to load', e);
+    return new Cesium.EllipsoidTerrainProvider();
+  }
+}
+
+async function initCesium() {
+  const terrainProvider = await loadTerrain();
   viewer = new Cesium.Viewer('cesiumContainer', {
-    terrainProvider: Cesium.createWorldTerrain(),
+    terrainProvider,
     sceneMode: Cesium.SceneMode.SCENE3D,
     timeline: false,
     homeButton: false,
@@ -139,9 +155,9 @@ function initCesium() {
 
   // OSM Buildings — added after a short delay so terrain has time to settle,
   // which prevents buildings from rendering "floating" before the ground catches up.
-  setTimeout(() => {
+  setTimeout(async () => {
     try {
-      const buildings = Cesium.createOsmBuildings();
+      const buildings = await Cesium.createOsmBuildingsAsync();
       osmTileset = viewer.scene.primitives.add(buildings);
       osmBuildingsTileset = buildings;
     } catch (e) {

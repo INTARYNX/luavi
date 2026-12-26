@@ -323,7 +323,7 @@ function buildGeofenceEntities(borderSamples, padRing) {
 
   // Animated colours via CallbackProperties: the pulse is evaluated at draw
   // time without rebuilding the polyline geometry (mutating a ConstantProperty
-  // every frame made Cesium 1.98 drop the geometry).
+  // every frame made Cesium drop the geometry).
   function pulse() {
     return 0.5 + 0.5 * Math.sin(((Date.now() / 1000) * Math.PI * 2) / 1.8);
   }
