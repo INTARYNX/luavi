@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+    <title>Luavi — Privacy and legal notice</title>
+    <link rel="stylesheet" href="app/vendor/fonts.css" />
+    <style>
+      body {
+        font:
+          15px/1.65 Inter,
+          system-ui,
+          sans-serif;
+        background: #0b1119;
+        color: #e0f4f7;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 40px 22px;
+      }
+      a {
+        color: #a8c8e0;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      h2 {
+        font-size: 16px;
+        margin-top: 28px;
+      }
+      td,
+      th {
+        border-bottom: 1px solid #2a3441;
+        padding: 8px 10px 8px 0;
+        text-align: left;
+        vertical-align: top;
+        font-size: 13px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <p><a href="app/">← Luavi</a></p>
+    <h1 data-i18n="p.h1">Privacy and legal notice</h1>
+    <p>
+      <strong data-i18n="p.demo">Luavi is a demonstration</strong>
+      <span data-i18n="p.publisher">published by INTARYNX</span> (<a href="https://www.intarynx.com">intarynx.com</a>).
+      <span data-i18n="p.noAuth">It grants no authorisation and must not be used to decide on a real flight.</span>
+    </p>
+    <h2 data-i18n="p.dataTitle">Your data</h2>
+    <p data-i18n="p.data">
+      Missions, operator, members, slots and SORA drafts are stored in this browser (local storage and automatic
+      copies). No Luavi server receives them. “My data” exports them; clearing the site data deletes them.
+    </p>
+    <h2 data-i18n="p.services">Services contacted</h2>
+    <table>
+      <tr>
+        <th data-i18n="p.service">Service</th>
+        <th data-i18n="p.when">When</th>
+        <th data-i18n="p.sent">What is sent</th>
+      </tr>
+      <tr>
+        <td>swisstopo / geo.admin.ch</td>
+        <td data-i18n="p.geoWhen">Map, search, analysis</td>
+        <td data-i18n="p.geoSent">Displayed area, search text, mission geometry</td>
+      </tr>
+      <tr>
+        <td>OpenStreetMap</td>
+        <td data-i18n="p.osmWhen">Base map</td>
+        <td data-i18n="p.area">Displayed area</td>
+      </tr>
+      <tr>
+        <td>Cesium ion, Esri</td>
+        <td data-i18n="p.cesiumWhen">3D views and simulator</td>
+        <td data-i18n="p.area">Displayed area</td>
+      </tr>
+      <tr>
+        <td>Open-Meteo</td>
+        <td data-i18n="p.meteoWhen">Only on “Weather at the point”</td>
+        <td data-i18n="p.meteoSent">Position rounded to about 1 km</td>
+      </tr>
+      <tr>
+        <td>Umami (analytics.mintaka.cc)</td>
+        <td data-i18n="p.umamiWhen">Page visit</td>
+        <td data-i18n="p.umamiSent">Cookie-less audience measurement: page, browser, country</td>
+      </tr>
+    </table>
+    <p data-i18n="p.ip">
+      As with any website, these services see your IP address. Geolocation is only requested to centre the map and stays
+      in the browser.
+    </p>
+    <h2 data-i18n="p.licences">Licences</h2>
+    <p>
+      <span data-i18n="p.code">Code under the</span> <a href="LICENSE" data-i18n="p.mit">MIT licence</a
+      ><span data-i18n="p.libs"
+        >. Libraries: Leaflet (BSD-2), Turf (MIT), three.js (MIT), maptalks (BSD-3), CesiumJS (Apache-2.0), Inter and
+        JetBrains Mono fonts (OFL).</span
+      >
+    </p>
+    <script type="module" src="js/privacy.js"></script>
+  </body>
+</html>

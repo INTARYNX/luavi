@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://analytics.mintaka.cc; img-src 'self' data:; connect-src 'self' https://analytics.mintaka.cc"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Luavi — Drone flight preparation in Switzerland (demonstration)</title>
+    <meta
+      name="description"
+      content="Draw a drone flight in Switzerland, see the zones and rules that block it, prepare the authorisation request and fly it in 3D. Free, in the browser."
+    />
+    <meta name="author" content="INTARYNX" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0b1119" />
+    <link rel="canonical" href="https://luavi.intarynx.com/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Luavi" />
+    <meta property="og:title" content="Luavi — Drone flight preparation in Switzerland" />
+    <meta
+      property="og:description"
+      content="Draw a flight, see what blocks it, prepare the request and fly it in 3D. A free demonstration, in the browser."
+    />
+    <meta property="og:url" content="https://luavi.intarynx.com/" />
+    <meta property="og:image" content="https://luavi.intarynx.com/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Luavi",
+        "url": "https://luavi.intarynx.com/",
+        "description": "Drone flight preparation in Switzerland: restriction zones, EU 2019/947 checks, authorisation request and 3D simulator. Demonstration.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "browserRequirements": "Requires JavaScript and WebGL",
+        "inLanguage": ["en", "fr", "de"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CHF" },
+        "creator": { "@type": "Organization", "name": "INTARYNX", "url": "https://www.intarynx.com" }
+      }
+    </script>
+    <link rel="preload" href="app/vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="app/vendor/fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="app/vendor/fonts.css" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1119;
+        --raised: #121b27;
+        --ink: #e8f3f6;
+        --muted: #a9bccd;
+        --line: #243242;
+        --coral: #e8694a;
+        --coral-up: #f27f62;
+        --blue: #a8c8e0;
+        --ok: #7cb87c;
+        --warn: #e8a04a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 84px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          400 17px/1.6 'Inter',
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure,
+      dl,
+      dd,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      h1,
+      h2 {
+        font-weight: 700;
+        letter-spacing: -0.028em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(38px, 5.3vw, 68px);
+        line-height: 1.05;
+      }
+      h2 {
+        font-size: clamp(28px, 3.5vw, 44px);
+        line-height: 1.12;
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+      p {
+        text-wrap: pretty;
+      }
+      :focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .soft {
+        color: var(--muted);
+      }
+      .skip {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip:focus {
+        left: 16px;
+        top: 12px;
+        z-index: 30;
+        background: var(--ink);
+        color: var(--bg);
+        padding: 10px 16px;
+      }
+
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgb(11 17 25 / 0.9);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav-in {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 68px;
+      }
+      .logo {
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+        margin-right: auto;
+      }
+      .nav-links {
+        display: flex;
+        gap: 28px;
+        font-size: 15px;
+        color: var(--muted);
+        margin-right: 12px;
+      }
+      .nav-links a:hover,
+      .foot a:hover {
+        color: var(--ink);
+      }
+      #lang {
+        height: 42px;
+        background: var(--bg);
+        color: inherit;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 8px;
+        font:
+          500 14px 'Inter',
+          sans-serif;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 50px;
+        padding: 0 24px;
+        border-radius: 9px;
+        border: 1px solid transparent;
+        font-weight: 700;
+        font-size: 16px;
+        white-space: nowrap;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      .btn-primary {
+        background: var(--coral);
+        color: #0b1119;
+      }
+      .btn-primary:hover {
+        background: var(--coral-up);
+      }
+      .btn-ghost {
+        border-color: #3a4c60;
+      }
+      .btn-ghost:hover {
+        border-color: var(--blue);
+      }
+      nav .btn {
+        min-height: 42px;
+        padding: 0 18px;
+        font-size: 15px;
+      }
+
+      .hero {
+        padding: clamp(48px, 7vw, 92px) 0 0;
+      }
+      .hero-top {
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        gap: 32px 64px;
+        align-items: end;
+      }
+      .sub {
+        font-size: 18px;
+        color: var(--muted);
+      }
+      .cta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+      }
+      .shot {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--raised);
+      }
+      .hero .shot {
+        margin-top: clamp(36px, 4.5vw, 60px);
+        box-shadow: 0 40px 90px -30px #000;
+      }
+      figcaption {
+        margin-top: 14px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      section {
+        padding: clamp(76px, 10vw, 136px) 0 0;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        gap: 40px 72px;
+        align-items: start;
+      }
+      .split > div > p {
+        margin-top: 20px;
+      }
+
+      .verdicts > div {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 4px 16px;
+        padding: 24px 0;
+        border-top: 1px solid var(--line);
+      }
+      .verdicts > div:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+      .verdicts svg {
+        width: 26px;
+        height: 26px;
+        margin-top: 1px;
+      }
+      .verdicts dt {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .verdicts dd {
+        grid-column: 2;
+        color: var(--muted);
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .stop {
+        color: var(--coral-up);
+      }
+      .layers {
+        margin-top: 32px;
+        font-size: 15px;
+        color: var(--muted);
+        max-width: none;
+      }
+
+      .head {
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        gap: 20px 64px;
+        align-items: end;
+        margin-bottom: 40px;
+      }
+      .volume {
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        gap: 32px 64px;
+        align-items: center;
+        margin-top: 56px;
+      }
+      .volume h3 {
+        font-size: 24px;
+        letter-spacing: -0.015em;
+      }
+      .volume p {
+        margin-top: 12px;
+      }
+
+      .files {
+        list-style: none;
+        margin-top: 28px;
+      }
+      .files li {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 16px;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+        font-size: 16px;
+        color: var(--muted);
+      }
+      .files b {
+        color: var(--ink);
+      }
+
+      .ops {
+        margin-top: clamp(76px, 10vw, 136px);
+        padding: clamp(64px, 8vw, 104px) 0;
+        background: var(--raised);
+        border-block: 1px solid var(--line);
+      }
+
+      .end {
+        padding-block: clamp(76px, 10vw, 128px);
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        gap: 32px 64px;
+        align-items: end;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 36px 0 44px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px 32px;
+        flex-wrap: wrap;
+      }
+      .foot div {
+        display: flex;
+        gap: 10px 24px;
+        flex-wrap: wrap;
+      }
+      .foot a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: #3a4c60;
+      }
+
+      @media (max-width: 900px) {
+        .nav-links {
+          display: none;
+        }
+        .hero-top,
+        .split,
+        .head,
+        .volume,
+        .end {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 640px) {
+        .wrap {
+          padding-inline: 20px;
+        }
+        body {
+          font-size: 16px;
+        }
+        /* Keep the map and the analysis readable instead of shrinking the whole screen. */
+        .hero .shot img {
+          height: 460px;
+          object-fit: cover;
+          object-position: 100% 0;
+        }
+        .crop img {
+          height: 300px;
+          object-fit: cover;
+          object-position: 50% 40%;
+        }
+        .hero .btn {
+          flex: 1 1 100%;
+          justify-content: center;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+    <script
+      defer
+      src="https://analytics.mintaka.cc/script.js"
+      data-website-id="ca2c4d44-df27-44d6-8c23-fe557beb83a4"
+    ></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="l.skip">Skip to content</a>
+
+    <nav>
+      <div class="wrap nav-in">
+        <a class="logo" href="/">Luavi</a>
+        <div class="nav-links">
+          <a href="#check" data-i18n="l.navCheck">Checks</a>
+          <a href="#simulator" data-i18n="l.navSim">Simulator</a>
+          <a href="#documents" data-i18n="l.navDocs">Documents</a>
+          <a href="#operators" data-i18n="l.navOps">Operators</a>
+        </div>
+        <select id="lang" aria-label="Language">
+          <option value="fr">FR</option>
+          <option value="de">DE</option>
+          <option value="en">EN</option>
+        </select>
+        <a class="btn btn-primary" href="app/" data-i18n="l.launchApp">Open the app</a>
+      </div>
+    </nav>
+
+    <main id="main">
+      <header class="hero">
+        <div class="wrap">
+          <div class="hero-top">
+            <h1 data-i18n="l.h1">Know what blocks your flight before you take off</h1>
+            <div>
+              <p class="sub" data-i18n="l.sub">
+                Draw a drone flight in Switzerland. Luavi queries the official zones, checks the Open category rules and
+                tells you what is still to be obtained.
+              </p>
+              <div class="cta">
+                <a class="btn btn-primary" href="app/" data-i18n="l.launch">Open the demo</a>
+                <a class="btn btn-ghost" href="#simulator" data-i18n="l.seeSim">See the simulator</a>
+              </div>
+            </div>
+          </div>
+          <figure>
+            <div class="shot">
+              <img
+                data-shot="plan"
+                src="landing/plan-en-1920.webp"
+                srcset="landing/plan-en-960.webp 960w, landing/plan-en-1920.webp 1920w"
+                sizes="(max-width:640px) 770px, (max-width:1240px) 95vw, 1176px"
+                width="1920"
+                height="1147"
+                fetchpriority="high"
+                data-alt="l.altPlan"
+                alt="The planner: a flight volume in Bern on the edge of the airport zone, with its analysis"
+              />
+            </div>
+            <figcaption data-i18n="l.capPlan">
+              A 130 ha survey in Bern: the volume cuts into the airport zone, so three authorisations are needed from
+              Skyguide.
+            </figcaption>
+          </figure>
+        </div>
+      </header>
+
+      <section id="check">
+        <div class="wrap split">
+          <div>
+            <h2 data-i18n="l.h2check">A check that was not made is never shown as passed</h2>
+            <p class="soft" data-i18n="l.checkd">
+              A layer that does not answer is not a clear zone. Every flight gets one of these three verdicts, with the
+              reasons and the time of the check.
+            </p>
+          </div>
+          <div>
+            <dl class="verdicts">
+              <div>
+                <svg
+                  class="ok"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m7.5 12.5 3 3 6-6.5" />
+                </svg>
+                <dt class="ok" data-i18n="v.ok">Compliant on the points checked</dt>
+                <dd data-i18n="l.vok">
+                  Every layer answered, no zone touches the volume and the flight conditions are declared.
+                </dd>
+              </div>
+              <div>
+                <svg
+                  class="warn"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6.5v7M12 17v.5" />
+                </svg>
+                <dt class="warn" data-i18n="v.verify">To be verified</dt>
+                <dd data-i18n="l.vverify">
+                  An authorisation is missing, a layer cannot be read or a condition is not filled in.
+                </dd>
+              </div>
+              <div>
+                <svg
+                  class="stop"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m8 8 8 8M16 8l-8 8" />
+                </svg>
+                <dt class="stop" data-i18n="v.forbidden">Not allowed as planned</dt>
+                <dd data-i18n="l.vforbidden">
+                  A no-fly zone, a height above 120 m or a flight beyond visual line of sight: the Open category is not
+                  enough.
+                </dd>
+              </div>
+            </dl>
+            <p class="layers" data-i18n="l.layers">
+              Six federal layers queried at every check: drone restrictions, aerodromes and heliports, aviation
+              infrastructure, bird reserves, parks and other protected areas.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="simulator">
+        <div class="wrap">
+          <div class="head">
+            <h2 data-i18n="l.h2sim">Fly the mission before you travel</h2>
+            <p class="soft" data-i18n="l.simd">
+              Your exact route, over the terrain and between the buildings. The instruments follow height, speed and
+              battery; an alert appears as soon as the drone enters a zone.
+            </p>
+          </div>
+          <figure class="crop">
+            <div class="shot">
+              <img
+                src="landing/sim-1600.webp"
+                srcset="landing/sim-800.webp 800w, landing/sim-1600.webp 1600w"
+                sizes="(max-width:640px) 540px, (max-width:1240px) 95vw, 1176px"
+                width="1600"
+                height="892"
+                loading="lazy"
+                decoding="async"
+                data-alt="l.altSim"
+                alt="The simulator: the drone over Lauterbrunnen, with instruments, mini-map and zone alert"
+              />
+            </div>
+          </figure>
+          <div class="volume">
+            <div class="shot">
+              <img
+                src="landing/volume-1600.webp"
+                srcset="landing/volume-800.webp 800w, landing/volume-1600.webp 1600w"
+                sizes="(max-width:900px) 95vw, 660px"
+                width="1600"
+                height="892"
+                loading="lazy"
+                decoding="async"
+                data-alt="l.altVol"
+                alt="The flight volume and its buffers in 3D in the Lauterbrunnen valley"
+              />
+            </div>
+            <div>
+              <h3 data-i18n="l.h3vol">The volume at its true height</h3>
+              <p class="soft" data-i18n="l.vold">
+                The flight zone, contingency buffer and ground-risk buffer can be read at a glance on the terrain.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="documents">
+        <div class="wrap split">
+          <div>
+            <h2 data-i18n="l.h2docs">The request is already written</h2>
+            <p class="soft" data-i18n="l.docsd">
+              For each zone that needs an authorisation, Luavi prepares the message to the competent authority with the
+              position, height and drone class. The rest of the file can be exported too.
+            </p>
+            <ul class="files">
+              <li><b>PDF</b><span data-i18n="l.fPdf">Mission report</span></li>
+              <li><b>KML</b><span data-i18n="l.fKml">Volume and buffers for Google Earth</span></li>
+              <li><b>GeoJSON</b><span data-i18n="l.fGeo">Geometry for a GIS</span></li>
+              <li><b>ICS</b><span data-i18n="l.fIcs">Deadlines in your calendar</span></li>
+            </ul>
+          </div>
+          <div class="shot">
+            <img
+              data-shot="request"
+              src="landing/request-en-1100.webp"
+              width="1100"
+              height="735"
+              loading="lazy"
+              decoding="async"
+              data-alt="l.altReq"
+              alt="Draft authorisation request to Skyguide for the Bern-Belp zone"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="operators" class="ops">
+        <div class="wrap">
+          <div class="head">
+            <h2 data-i18n="l.h2ops">For operators, all the way to the SORA 2.5 file</h2>
+            <p class="soft" data-i18n="l.opsd">
+              Pilots, fleet, slots and flight log in one place. The SORA assistant leads the assessment in thirteen
+              steps and shows what is still missing. This part is available in French only.
+            </p>
+          </div>
+          <figure>
+            <div class="shot crop">
+              <img
+                src="landing/ops-sora-1920.webp"
+                srcset="landing/ops-sora-960.webp 960w, landing/ops-sora-1920.webp 1920w"
+                sizes="(max-width:640px) 540px, (max-width:1240px) 95vw, 1176px"
+                width="1920"
+                height="1147"
+                loading="lazy"
+                decoding="async"
+                data-alt="l.altOps"
+                alt="The SORA 2.5 assistant, step 1 of 13"
+              />
+            </div>
+            <figcaption data-i18n="l.capOps">Fictitious operator supplied with the demonstration.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="wrap end">
+        <h2 data-i18n="l.h2end">Try it with your next flight location</h2>
+        <div>
+          <p class="soft" data-i18n="l.endd">No account, nothing to install. Your missions stay in your browser.</p>
+          <div class="cta"><a class="btn btn-primary" href="app/" data-i18n="l.launch">Open the demo</a></div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p style="max-width: 86ch; margin-bottom: 28px" data-i18n="l.disc">
+          Demonstration: do not rely on it to decide a real flight. Airspace data from swisstopo / FOCA, Switzerland and
+          Liechtenstein only. The operator alone is responsible for safety and legality.
+        </p>
+        <div class="foot">
+          <div>
+            <span>© <a href="https://www.intarynx.com" target="_blank" rel="noopener">INTARYNX</a></span
+            ><a href="privacy.html" data-i18n="nav.privacy">Privacy</a
+            ><a href="LICENSE" data-i18n="l.license">MIT licence</a>
+          </div>
+          <span><span data-i18n="l.credits">Images:</span> © OpenStreetMap, swisstopo, Esri, Cesium ion</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="js/landing.js"></script>
+  </body>
+</html>

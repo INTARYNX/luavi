@@ -1,0 +1,38 @@
+{
+  "name": "luavi",
+  "private": true,
+  "description": "Drone flight preparation for Switzerland (demonstration)",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "postinstall": "node scripts/vendor.mjs",
+    "start": "node scripts/serve.mjs site 8123",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint --fix . && prettier --write .",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.2",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@turf/turf": "7.5.1",
+    "cesium": "1.98.0",
+    "leaflet": "1.9.4",
+    "maptalks": "1.13.0",
+    "maptalks.three": "0.39.0",
+    "three": "0.138.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.66.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  },
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}

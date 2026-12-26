@@ -1,0 +1,7 @@
+# Local scratch tooling and debug artifacts
+node_modules/
+dist/
+site/app/vendor/
+test-results/
+playwright-report/
+deploy.config.ps1

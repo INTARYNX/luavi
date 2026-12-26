@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://dev.virtualearth.net https://analytics.mintaka.cc; worker-src 'self' blob:; img-src 'self' data: blob: https: http://*.tiles.virtualearth.net; connect-src 'self' data: blob: https: http://*.tiles.virtualearth.net http://dev.virtualearth.net"
+    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flight Simulator</title>
+    <link href="vendor/cesium/Widgets/widgets.css" rel="stylesheet" />
+    <link rel="stylesheet" href="vendor/fonts.css" />
+    <link rel="stylesheet" href="css/simulator.css" />
+
+    <!-- Umami Analytics -->
+    <script
+      defer
+      src="https://analytics.mintaka.cc/script.js"
+      data-website-id="ca2c4d44-df27-44d6-8c23-fe557beb83a4"
+    ></script>
+  </head>
+  <body>
+    <div id="topbar">
+      <div class="tb-left">
+        <span class="tb-status" id="tbStatus">● INIT</span>
+        <span class="tb-mission">FLIGHT SIMULATOR</span>
+        <span class="tb-warn" id="tbWarn"></span>
+        <span
+          class="tb-verdict"
+          id="tbFeas"
+          data-action="openReport"
+          title="Flight feasibility — see the pre-flight report"
+        ></span>
+        <span class="tb-verdict" id="tbVerdict" data-action="openReport" title="Open the pre-flight report"></span>
+      </div>
+    </div>
+
+    <div id="cesiumContainer"></div>
+
+    <!-- HUD: 4 corners -->
+    <div id="hud">
+      <div class="hud-corner hud-tl">
+        <div class="hud-block">
+          <div class="hud-label">ALT AGL</div>
+          <div class="hud-value" id="hudAlt">000<span class="hud-unit">m</span></div>
+        </div>
+        <div class="hud-block">
+          <div class="hud-label">SPEED</div>
+          <div class="hud-value" id="hudSpeed">00.0<span class="hud-unit">m/s</span></div>
+        </div>
+      </div>
+
+      <div class="hud-corner hud-tr">
+        <div class="hud-block right auto-only">
+          <div class="hud-label">DISTANCE</div>
+          <div class="hud-value" id="hudDist">0000<span class="hud-unit">m</span></div>
+        </div>
+        <div class="hud-block right auto-only">
+          <div class="hud-label">ETA</div>
+          <div class="hud-value" id="hudEta">--:--</div>
+        </div>
+        <div class="hud-block right auto-only">
+          <div class="hud-label">BATTERY</div>
+          <div class="hud-value" id="hudBatt">---<span class="hud-unit">%</span></div>
+        </div>
+        <div class="hud-block right free-only">
+          <div class="hud-label">DIST EDGE</div>
+          <div class="hud-value" id="hudEdge">0000<span class="hud-unit">m</span></div>
+        </div>
+        <div class="hud-block right free-only">
+          <div class="hud-label">CEILING</div>
+          <div class="hud-value" id="hudCeil">120<span class="hud-unit">m AGL</span></div>
+        </div>
+      </div>
+
+      <div class="hud-corner hud-bl">
+        <div class="hud-compass">
+          <div class="compass-ring">
+            <div class="compass-needle" id="hudNeedle"></div>
+            <span class="compass-n">N</span>
+            <span class="compass-e">E</span>
+            <span class="compass-s">S</span>
+            <span class="compass-w">W</span>
+          </div>
+          <div class="hud-heading" id="hudHdg">000°</div>
+        </div>
+      </div>
+
+      <div class="hud-corner hud-br">
+        <!-- progress moved to mini-map -->
+      </div>
+    </div>
+
+    <!-- Center crosshair -->
+    <div id="crosshair">
+      <svg viewBox="0 0 60 60" width="60" height="60">
+        <circle cx="30" cy="30" r="20" stroke="#a8c8e0" stroke-width="1" fill="none" opacity="0.4" />
+        <line x1="30" y1="6" x2="30" y2="18" stroke="#a8c8e0" stroke-width="1.5" opacity="0.6" />
+        <line x1="30" y1="42" x2="30" y2="54" stroke="#a8c8e0" stroke-width="1.5" opacity="0.6" />
+        <line x1="6" y1="30" x2="18" y2="30" stroke="#a8c8e0" stroke-width="1.5" opacity="0.6" />
+        <line x1="42" y1="30" x2="54" y2="30" stroke="#a8c8e0" stroke-width="1.5" opacity="0.6" />
+        <circle cx="30" cy="30" r="1.5" fill="#e8694a" />
+      </svg>
+    </div>
+
+    <!-- Mini-map + progress combined (bottom right) -->
+    <div id="miniMap">
+      <canvas id="miniCanvas" width="180" height="180"></canvas>
+      <div class="mm-progress">
+        <div class="mm-progress-bar"><div class="mm-progress-fill" id="hudProgress"></div></div>
+        <div class="mm-progress-text"><span id="hudProgPct">0%</span><span id="hudEta2">--:--</span></div>
+      </div>
+    </div>
+
+    <!-- Area free flight: on-board drone camera feed (PiP) -->
+    <div id="droneCam" aria-hidden="true">
+      <canvas id="droneCamCanvas" width="480" height="300"></canvas>
+      <div class="dc-top"><span class="dc-rec"></span>DRONE CAM<span class="dc-live">LIVE</span></div>
+      <div class="dc-meta" id="droneCamMeta">ALT 000 m · 0.0 m/s</div>
+    </div>
+
+    <!-- Zone warning banner -->
+    <div id="zoneAlert">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path
+          d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+        />
+      </svg>
+      <span id="zoneAlertText">WARNING</span>
+    </div>
+
+    <!-- Geofence warning banner (Area free flight) -->
+    <div id="geoAlert">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path
+          d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+        />
+      </svg>
+      <span id="geoAlertText">GEOFENCE LIMIT</span>
+    </div>
+
+    <div id="controls" class="auto-only">
+      <button class="ctrl-btn" id="btnReplay" data-action="replay" disabled>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M3 12 a9 9 0 0 1 15-6.7 L21 8 M21 3 L21 8 L16 8" />
+        </svg>
+        REPLAY
+      </button>
+      <button class="ctrl-btn" id="btnPause" data-action="togglePause" disabled>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+          <rect x="6" y="5" width="4" height="14" />
+          <rect x="14" y="5" width="4" height="14" />
+        </svg>
+        PAUSE
+      </button>
+      <button class="ctrl-btn" id="btnReport" data-action="openReport" disabled title="Pre-flight report">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h7" />
+        </svg>
+        REPORT
+      </button>
+      <button
+        class="ctrl-btn"
+        id="btnZones"
+        data-action="toggleZones"
+        disabled
+        title="Show / hide airspace zone volumes"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 3 3 8v8l9 5 9-5V8z M3 8l9 5 9-5 M12 13v8" />
+        </svg>
+        ZONES
+      </button>
+      <div class="ctrl-speed">
+        <span class="ctrl-label">SPEED</span>
+        <button class="ctrl-mini active" data-speed="1" data-action="setSpeed" data-arg="1">1×</button>
+        <button class="ctrl-mini" data-speed="2" data-action="setSpeed" data-arg="2">2×</button>
+        <button class="ctrl-mini" data-speed="5" data-action="setSpeed" data-arg="5">5×</button>
+        <button class="ctrl-mini" data-speed="10" data-action="setSpeed" data-arg="10">10×</button>
+      </div>
+    </div>
+
+    <div id="reportOverlay" data-action="closeReport" data-self>
+      <div id="reportPanel">
+        <div class="rp-actions">
+          <button class="ctrl-btn" data-action="printReport">PRINT / PDF</button>
+          <button class="ctrl-btn" data-action="downloadReport">JSON</button>
+          <button class="ctrl-btn" data-action="closeReport">CLOSE</button>
+        </div>
+        <div id="reportBody"></div>
+      </div>
+    </div>
+
+    <!-- Area free flight: on-screen pad + hint -->
+    <div id="flightPad">
+      <div class="pad-alt">
+        <button class="pad-btn pad-altbtn" data-act="up" aria-label="Climb">
+          <span class="pad-key">R</span><span>▲</span>
+        </button>
+        <div class="pad-alt-label">ALT</div>
+        <button class="pad-btn pad-altbtn" data-act="down" aria-label="Descend">
+          <span class="pad-key">F</span><span>▼</span>
+        </button>
+      </div>
+      <div class="pad-grid">
+        <button class="pad-btn pad-n" data-act="forward" aria-label="Forward">
+          <span>▲</span><span class="pad-key">W</span>
+        </button>
+        <button class="pad-btn pad-w" data-act="strafeLeft" aria-label="Strafe left">
+          <span>◀</span><span class="pad-key">A</span>
+        </button>
+        <button class="pad-btn pad-s" data-act="backward" aria-label="Backward">
+          <span>▼</span><span class="pad-key">S</span>
+        </button>
+        <button class="pad-btn pad-e" data-act="strafeRight" aria-label="Strafe right">
+          <span>▶</span><span class="pad-key">D</span>
+        </button>
+      </div>
+      <div class="pad-turn">
+        <button class="pad-btn pad-turnbtn" data-act="yawLeft" aria-label="Turn left">
+          <span class="pad-key">Q</span><span>↺</span>
+        </button>
+        <div class="pad-alt-label">TURN</div>
+        <button class="pad-btn pad-turnbtn" data-act="yawRight" aria-label="Turn right">
+          <span class="pad-key">E</span><span>↻</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Area free flight: camera zoom (wheel, + - keys, or hold these buttons) -->
+    <div id="zoomCtl">
+      <button class="pad-btn zoom-btn" data-zoom="in" aria-label="Zoom in" title="Zoom in (+, mouse wheel up)">
+        +
+      </button>
+      <div class="pad-alt-label">ZOOM</div>
+      <button class="pad-btn zoom-btn" data-zoom="out" aria-label="Zoom out" title="Zoom out (−, mouse wheel down)">
+        −
+      </button>
+    </div>
+
+    <!-- Area free flight: flown-path altitude legend + data -->
+    <div id="pathData">
+      <div class="pd-title">FLOWN PATH · ALT AGL</div>
+      <div class="pd-legend">
+        <div class="pd-bar"></div>
+        <div class="pd-ticks">
+          <span id="pdCeil">120 m</span>
+          <span id="pdMid">60 m</span>
+          <span>0 m</span>
+        </div>
+      </div>
+      <div class="pd-stats">
+        <div><span class="pd-lbl">PATH</span><span id="pdDist">0 m</span></div>
+        <div><span class="pd-lbl">MAX ALT</span><span id="pdMax">0 m</span></div>
+        <div><span class="pd-lbl">SAMPLES</span><span id="pdPts">0</span></div>
+      </div>
+    </div>
+    <div id="flightHint">
+      <div class="hint-desktop">
+        <span><b>W</b> / <b>S</b> — forward / back</span>
+        <span><b>A</b> / <b>D</b> — strafe</span>
+        <span><b>Q</b> / <b>E</b> — turn</span>
+        <span><b>R</b> / <b>F</b> — altitude</span>
+        <span><b>Shift</b> — boost</span>
+        <span><b>Drag</b> — orbit · <b>Wheel</b> / <b>+</b> <b>−</b> — zoom</span>
+      </div>
+      <div class="hint-touch">
+        <span><b>LEFT stick</b> — climb / turn</span>
+        <span><b>RIGHT stick</b> — move</span>
+        <span><b>1 finger</b> — orbit · <b>+ / −</b> — zoom</span>
+      </div>
+    </div>
+
+    <!-- Area free flight: touch virtual sticks (DJI-style dual sticks) -->
+    <div id="touchSticks">
+      <div class="stick-zone" data-stick="left" id="stickLeft">
+        <div class="stick-label">ALT · TURN</div>
+        <div class="stick-ring">
+          <div class="stick-knob"></div>
+        </div>
+      </div>
+      <div class="stick-zone" data-stick="right" id="stickRight">
+        <div class="stick-label">MOVE</div>
+        <div class="stick-ring">
+          <div class="stick-knob"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="waiting">
+      <div class="loader"></div>
+      <div class="wait-text">INITIALIZING</div>
+      <div class="wait-sub" id="waitSub">Loading terrain & 3D buildings…</div>
+    </div>
+
+    <script src="vendor/cesium/Cesium.js"></script>
+    <script src="vendor/turf.min.js"></script>
+    <script type="module" src="js/simulator/simulator.js"></script>
+  </body>
+</html>

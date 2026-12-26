@@ -1,0 +1,6 @@
+dist/
+site/app/vendor/
+package-lock.json
+test-results/
+playwright-report/
+site/sitemap.xml

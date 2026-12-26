@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://dev.virtualearth.net https://analytics.mintaka.cc; worker-src 'self' blob:; img-src 'self' data: blob: https: http://*.tiles.virtualearth.net; connect-src 'self' data: blob: https: http://*.tiles.virtualearth.net http://dev.virtualearth.net"
+    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Volume Preview</title>
+    <link rel="stylesheet" href="vendor/fonts.css" />
+    <link rel="stylesheet" href="vendor/maptalks/maptalks.css" />
+    <link rel="stylesheet" href="css/volume.css" />
+
+    <!-- Umami Analytics -->
+    <script
+      defer
+      src="https://analytics.mintaka.cc/script.js"
+      data-website-id="ca2c4d44-df27-44d6-8c23-fe557beb83a4"
+    ></script>
+  </head>
+  <body>
+    <div id="map"></div>
+
+    <div id="legend">
+      <h4>Flight Volume</h4>
+      <div class="lg-row"><span class="sw sw-flight"></span><span>Flight zone</span></div>
+      <div class="lg-row" id="lgCont" style="display: none">
+        <span class="sw sw-cont"></span><span>Contingency</span>
+      </div>
+      <div class="lg-row" id="lgGr" style="display: none"><span class="sw sw-gr"></span><span>Ground risk</span></div>
+    </div>
+
+    <div id="infoBox">
+      <h4>Flight Info</h4>
+      <div class="ib-row"><span>Max altitude</span><strong id="ibAlt">—</strong></div>
+      <div class="ib-row"><span>Contingency</span><strong id="ibCont">—</strong></div>
+      <div class="ib-row"><span>Ground risk</span><strong id="ibGr">—</strong></div>
+      <div class="ib-row"><span>Area / length</span><strong id="ibArea">—</strong></div>
+      <div class="ib-warn" id="ibZones" style="display: none">
+        <strong style="display: block; margin-bottom: 4px; color: #a8c8e0; font-size: 10px; letter-spacing: 1px"
+          >NEARBY ZONES</strong
+        >
+        <div id="ibZonesList"></div>
+      </div>
+    </div>
+
+    <div id="waiting">Loading 3D volume…</div>
+
+    <script src="vendor/three.min.js"></script>
+    <script src="vendor/maptalks/maptalks.min.js"></script>
+    <script src="vendor/maptalks.three.min.js"></script>
+    <script src="vendor/turf.min.js"></script>
+    <script type="module" src="js/simulator/volume.js"></script>
+  </body>
+</html>
