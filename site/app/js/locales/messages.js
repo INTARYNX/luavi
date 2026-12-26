@@ -2,9 +2,9 @@
    Each entry is [fr, de, en]. */
 const MESSAGES = {
   'app.title': [
-    'Luavi — Préparation de vol drone en Suisse',
-    'Luavi — Drohnenflug-Vorbereitung Schweiz',
-    'Luavi — Drone flight preparation, Switzerland'
+    'Planifier un vol de drone en Suisse : zones interdites et 3D | Luavi',
+    'Drohnenflug in der Schweiz planen: Flugverbotszonen und 3D | Luavi',
+    'Swiss drone flight planner: no-fly zones and 3D | Luavi'
   ],
   'app.tag': ['Préparation de vol · Suisse', 'Flugvorbereitung · Schweiz', 'Flight preparation · Switzerland'],
   'app.demo': [
