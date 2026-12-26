@@ -1,6 +1,6 @@
 /* Assembles dist/: exactly what is published, plus the offline file list. */
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,6 +12,13 @@ if (!existsSync(join(site, 'app', 'vendor', 'fonts.css'))) throw new Error('Run 
 rmSync(dist, { recursive: true, force: true });
 cpSync(site, dist, { recursive: true });
 cpSync(join(root, 'LICENSE'), join(dist, 'LICENSE'));
+
+/* Cesium loads its workers and assets by fixed names, so the version goes into
+   the folder: an upgrade never meets files the CDN or a browser still holds. */
+const cesium = `cesium-${JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies.cesium}`;
+renameSync(join(dist, 'app', 'vendor', 'cesium'), join(dist, 'app', 'vendor', cesium));
+const simulator = join(dist, 'app', 'simulator.html');
+writeFileSync(simulator, readFileSync(simulator, 'utf8').replaceAll('vendor/cesium/', `vendor/${cesium}/`));
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((n) => {
