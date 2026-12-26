@@ -231,25 +231,90 @@ test('3D views load their local engines', async ({ page }) => {
   }
 });
 
+async function violations(page) {
+  const r = await new AxeBuilder({ page }).exclude('#mapid').analyze();
+  return r.violations
+    .filter((v) => ['serious', 'critical'].includes(v.impact))
+    .map((v) => {
+      const targets = v.nodes.slice(0, 4).map((n) => n.target.join(' '));
+      return `${v.id}: ${targets.join(' | ')} (${v.nodes.length})`;
+    });
+}
+
 for (const [name, setup] of [
   ['landing', async (page) => page.goto('/index.html')],
   ['planner', async (page) => draw(page)],
-  ['operations', async (page) => page.click('#modeOperations')]
+  ['operations', async (page) => page.click('#modeOperations')],
+  [
+    'operations flight',
+    async (page) => {
+      await declare(page);
+      await draw(page);
+      await page.click('#modeOperations');
+    }
+  ],
+  [
+    'operations slots',
+    async (page) => {
+      await page.click('#modeOperations');
+      await page.click('#nav [data-view="slots"]');
+    }
+  ],
+  [
+    'operations sora',
+    async (page) => {
+      await page.click('#modeOperations');
+      await page.click('#nav [data-view="sora"]');
+    }
+  ],
+  [
+    'operations operator',
+    async (page) => {
+      await page.click('#modeOperations');
+      await page.click('#nav [data-view="operator"]');
+    }
+  ],
+  [
+    'operations journal',
+    async (page) => {
+      await page.click('#modeOperations');
+      await page.click('#nav [data-view="journal"]');
+    }
+  ],
+  [
+    'operations slot',
+    async (page) => {
+      await page.click('#modeOperations');
+      await page.click('#nav [data-view="slots"]');
+      await page.locator('.cal-event').first().click();
+      await expect(page.locator('#drawer')).toHaveCSS('transform', 'none');
+    }
+  ],
+  [
+    'operations new slot',
+    async (page) => {
+      await page.click('#modeOperations');
+      await page.click('#nav [data-view="slots"]');
+      await page.click('#btnNewSlot');
+    }
+  ]
 ]) {
   test(`no serious accessibility violation: ${name}`, async ({ page }) => {
     await open(page);
     await setup(page);
-    const r = await new AxeBuilder({ page }).exclude('#mapid').analyze();
-    expect(
-      r.violations
-        .filter((v) => ['serious', 'critical'].includes(v.impact))
-        .map(
-          (v) =>
-            `${v.id}: ${v.nodes
-              .slice(0, 4)
-              .map((n) => n.target.join(' '))
-              .join(' | ')} (${v.nodes.length})`
-        )
-    ).toEqual([]);
+    expect(await violations(page)).toEqual([]);
   });
 }
+
+test('no serious accessibility violation: the steps of the SORA wizard', async ({ page }) => {
+  await open(page);
+  await page.click('#modeOperations');
+  await page.click('#nav [data-view="sora"]');
+  const steps = page.locator('.wiz-steps button');
+  const found = [];
+  for (let i = 0; i < (await steps.count()); i++) {
+    await steps.nth(i).click();
+    found.push(...(await violations(page)).map((v) => `step ${i + 1}: ${v}`));
+  }
+  expect(found).toEqual([]);
+});

@@ -88,7 +88,7 @@ function renderMissionSummary() {
   const z = plannerZones();
   const drone = curDrone();
   box.innerHTML =
-    '<div class="kv">' +
+    '<dl class="kv">' +
     '<dt>' +
     t('Shape') +
     '</dt><dd>' +
@@ -140,7 +140,7 @@ function renderMissionSummary() {
     '</dt><dd>' +
     (z ? (z.features || []).length : '—') +
     '</dd>' +
-    '</div>' +
+    '</dl>' +
     '<div class="row" style="margin-top:14px">' +
     '<button class="btn small" id="btnBackToPlan">← ' +
     t('Edit in the planner') +
@@ -191,7 +191,7 @@ function renderPlanResult() {
     '</span></div>';
 
   h +=
-    '<div class="kv" style="margin-top:14px"><dt>' +
+    '<dl class="kv" style="margin-top:14px"><dt>' +
     t('Category') +
     '</dt><dd>' +
     esc(ev.category === 'OPEN' ? t('Open category') : t('Specific category')) +
@@ -215,8 +215,8 @@ function renderPlanResult() {
     t('Zones examined') +
     '</dt><dd>' +
     ev.zonesFound +
-    '</dd></div>';
-  h += '<p class="ref" style="font-size:11px;color:#8494a5;margin:6px 0 14px">' + esc(ev.path.ref) + '</p>';
+    '</dd></dl>';
+  h += '<p class="ref" style="font-size:11px;color:var(--muted);margin:6px 0 14px">' + esc(ev.path.ref) + '</p>';
 
   h +=
     '<h4 style="margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">' +

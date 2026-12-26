@@ -373,7 +373,9 @@ function field(label, path, opts) {
     '" style="min-width:' +
     (opts.width || 170) +
     'px">' +
-    '<label>' +
+    '<label for="' +
+    id +
+    '">' +
     esc(label) +
     unit +
     '</label>' +
@@ -624,7 +626,11 @@ function stepConops() {
           '</td><td class="small">' +
           esc(f.detail) +
           '</td>' +
-          '<td><input type="text" data-figure="' +
+          '<td><input type="text" aria-label="' +
+          t('Document reference') +
+          ' ' +
+          esc(f.id) +
+          '" data-figure="' +
           esc(f.id) +
           '" value="' +
           esc(f.reference) +
@@ -680,6 +686,8 @@ function stepMitig() {
       '</small></div>' +
       '<select data-path="ground.mitigations.' +
       m.key +
+      '" aria-label="' +
+      esc(m.label) +
       '">' +
       ['none', 'low', 'medium', 'high']
         .map((r) => {
@@ -776,14 +784,22 @@ function stepAir() {
             '<td class="small">' +
             esc(r.effect) +
             '</td>' +
-            '<td><input type="text" data-hazid="' +
+            '<td><input type="text" aria-label="' +
+            t('Mitigation') +
+            ' ' +
+            esc(r.label) +
+            '" data-hazid="' +
             esc(r.key) +
             '" data-hazid-field="mitigation" value="' +
             esc(r.mitigation) +
             '" placeholder="' +
             t('Retained mitigation') +
             '"/></td>' +
-            '<td><input type="text" data-hazid="' +
+            '<td><input type="text" aria-label="' +
+            t('Severity') +
+            ' ' +
+            esc(r.label) +
+            '" data-hazid="' +
             esc(r.key) +
             '" data-hazid-field="severity" value="' +
             esc(r.severity) +
@@ -1001,14 +1017,22 @@ function stepOso() {
       '<td class="mono small">' +
       esc((o.deps || []).join(', ') || '—') +
       '</td>' +
-      '<td><input type="text" data-oso="' +
+      '<td><input type="text" aria-label="' +
+      t('Evidence') +
+      ' ' +
+      esc(o.id) +
+      '" data-oso="' +
       esc(o.id) +
       '" data-oso-field="evidence" value="' +
       esc(rec.evidence || '') +
       '" placeholder="' +
       t('Document reference') +
       '"/></td>' +
-      '<td class="center"><input type="checkbox" data-oso="' +
+      '<td class="center"><input type="checkbox" aria-label="' +
+      t('Self-declaration') +
+      ' ' +
+      esc(o.id) +
+      '" data-oso="' +
       esc(o.id) +
       '" data-oso-field="declared"' +
       (rec.declared ? ' checked' : '') +
@@ -1093,14 +1117,22 @@ function stepPortfolio() {
           '<td class="small">' +
           esc(r.robustness || '—') +
           '</td>' +
-          '<td><input type="text" data-evidence="' +
+          '<td><input type="text" aria-label="' +
+          t('Evidence') +
+          ' ' +
+          esc(r.id) +
+          '" data-evidence="' +
           esc(r.id) +
           '" data-evidence-field="evidence" value="' +
           esc(r.evidence || '') +
           '" placeholder="' +
           t('Reference') +
           '"/></td>' +
-          '<td><input type="text" data-evidence="' +
+          '<td><input type="text" aria-label="' +
+          t('Owner') +
+          ' ' +
+          esc(r.id) +
+          '" data-evidence="' +
           esc(r.id) +
           '" data-evidence-field="owner" value="' +
           esc(r.owner || '') +
@@ -1139,19 +1171,31 @@ function stepPortfolio() {
           '<td class="small">' +
           esc(r.document) +
           '</td>' +
-          '<td><input type="text" data-mdl="' +
+          '<td><input type="text" aria-label="' +
+          t('Version') +
+          ' ' +
+          esc(r.id) +
+          '" data-mdl="' +
           esc(r.id) +
           '" data-mdl-field="version" value="' +
           esc(r.version || '') +
           '" placeholder="v1.0"/></td>' +
-          '<td><input type="text" data-mdl="' +
+          '<td><input type="text" aria-label="' +
+          t('Status') +
+          ' ' +
+          esc(r.id) +
+          '" data-mdl="' +
           esc(r.id) +
           '" data-mdl-field="status" value="' +
           esc(r.status || '') +
           '" placeholder="' +
           t('Attached') +
           '"/></td>' +
-          '<td><input type="text" data-mdl="' +
+          '<td><input type="text" aria-label="' +
+          t('Owner') +
+          ' ' +
+          esc(r.id) +
+          '" data-mdl="' +
           esc(r.id) +
           '" data-mdl-field="owner" value="' +
           esc(r.owner || '') +
@@ -1233,7 +1277,9 @@ function stepDossier() {
     '<h4 class="sub-h">' +
     t('Document preview') +
     '</h4>' +
-    '<div class="preview">' +
+    '<div class="preview" tabindex="0" role="region" aria-label="' +
+    t('Document preview') +
+    '">' +
     esc(SoraDossier.markdown(d)) +
     '</div>' +
     '<div class="wiz-actions">' +

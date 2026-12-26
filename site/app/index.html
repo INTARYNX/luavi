@@ -489,9 +489,9 @@
                   </p>
                 </div>
                 <div class="spacer"></div>
-                <button class="btn small" id="btnPrevMonth">‹</button>
+                <button class="btn small" id="btnPrevMonth" data-i18n-label="Previous month">‹</button>
                 <button class="btn small" id="btnToday" data-i18n="Today">Today</button>
-                <button class="btn small" id="btnNextMonth">›</button>
+                <button class="btn small" id="btnNextMonth" data-i18n-label="Next month">›</button>
                 <label class="row" style="gap: 6px; font-size: 12px; color: var(--muted)">
                   <input type="checkbox" id="showMaintenance" checked />
                   <span data-i18n="maintenance">maintenance</span>
@@ -521,13 +521,14 @@
                   </p>
                 </div>
                 <div class="spacer"></div>
-                <button class="btn small" id="btnPrevDay">‹</button>
+                <button class="btn small" id="btnPrevDay" data-i18n-label="Previous day">‹</button>
                 <input
                   type="date"
                   id="slotDate"
-                  style="border: 1px solid #c9d6e2; border-radius: 8px; padding: 7px 10px"
+                  data-i18n-label="Date"
+                  style="border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px"
                 />
-                <button class="btn small" id="btnNextDay">›</button>
+                <button class="btn small" id="btnNextDay" data-i18n-label="Next day">›</button>
                 <button class="btn accent small" id="btnNewSlot" data-i18n="+ New slot">+ New slot</button>
               </div>
               <div class="card-body tight">

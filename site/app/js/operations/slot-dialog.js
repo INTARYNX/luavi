@@ -28,24 +28,24 @@ function buildDialog() {
     t('Close') +
     '</button></div>' +
     '<div class="row" style="gap:12px;align-items:flex-start">' +
-    '<div class="field" style="flex:1"><label>' +
+    '<div class="field" style="flex:1"><label for="dHub">' +
     t('Flight site') +
     '</label><select id="dHub"></select></div>' +
-    '<div class="field" style="flex:1"><label>' +
+    '<div class="field" style="flex:1"><label for="dDrone">' +
     t('Aircraft') +
     '</label><select id="dDrone"></select></div></div>' +
     '<div class="row" style="gap:12px;align-items:flex-start;margin-top:12px">' +
-    '<div class="field" style="flex:1"><label>' +
+    '<div class="field" style="flex:1"><label for="dPilot">' +
     t('Remote pilot') +
     '</label><select id="dPilot"></select></div>' +
-    '<div class="field" style="flex:1"><label>' +
+    '<div class="field" style="flex:1"><label for="dDate">' +
     t('Date') +
     '</label><input type="date" id="dDate"/></div></div>' +
     '<div class="row" style="gap:12px;align-items:flex-start;margin-top:12px">' +
-    '<div class="field" style="flex:1"><label>' +
+    '<div class="field" style="flex:1"><label for="dStart">' +
     t('Start') +
     '</label><input type="time" id="dStart" value="09:00"/></div>' +
-    '<div class="field" style="flex:1"><label>' +
+    '<div class="field" style="flex:1"><label for="dDur">' +
     t('Duration') +
     '</label><select id="dDur">' +
     '<option value="30">' +
@@ -60,7 +60,7 @@ function buildDialog() {
     '</option><option value="120">' +
     t('120 min') +
     '</option></select></div></div>' +
-    '<div class="field" style="margin-top:12px"><label>' +
+    '<div class="field" style="margin-top:12px"><label for="dType">' +
     t('Activity') +
     '</label><select id="dType">' +
     '<option value="flight">' +
@@ -69,13 +69,13 @@ function buildDialog() {
     '<option value="maintenance">' +
     t('Grounding — no authorisation required') +
     '</option></select></div>' +
-    '<div class="field" style="margin-top:12px"><label>' +
+    '<div class="field" style="margin-top:12px"><label for="dNotes">' +
     t('Note') +
     '</label><textarea id="dNotes" rows="2" placeholder="' +
     t('Purpose of the flight, instructions…') +
     '"></textarea></div>' +
     '<div class="notice blue" style="margin-top:14px" id="dMissionInfo"></div>' +
-    '<p id="dError" style="color:var(--red);min-height:18px;margin:10px 0 0"></p>' +
+    '<p id="dError" style="color:var(--bad-ink);min-height:18px;margin:10px 0 0"></p>' +
     '<div class="row" style="justify-content:flex-end;gap:9px;margin-top:16px">' +
     '<button type="button" class="btn ghost" id="slotCancel2">' +
     t('Cancel') +

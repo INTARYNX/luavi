@@ -131,6 +131,10 @@ export default {
   Date: 'Date',
   'Remote pilot': 'Pilote à distance',
   Close: 'Fermer',
+  'Previous month': 'Mois précédent',
+  'Next month': 'Mois suivant',
+  'Previous day': 'Jour précédent',
+  'Next day': 'Jour suivant',
   'Document prepared by Luavi Operations. It accompanies the application; it does not replace the authorisation issued by the competent authority.':
     'Document préparé par Luavi Opérations. Il accompagne la demande ; il ne remplace pas l’autorisation délivrée par l’autorité compétente.',
   'Operator file': 'Dossier d’exploitation',

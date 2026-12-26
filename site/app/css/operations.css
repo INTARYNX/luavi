@@ -3,24 +3,41 @@
    The module is a mode of the Luavi application, not a page of its own.
    Every rule is therefore scoped under .operations-scope, so the planner keeps
    its own palette, its typography and its layout. The module shares the
-   shell and the palette of the planner (navy #2c4a6e, coral #e8694a, sand
-   #a8c8e0), so the two screens read as one product. */
+   shell and the dark palette of the planner (charcoal, navy, coral, sand), so
+   the two screens read as one product. Colours are the tokens below: ground,
+   surface, raised, then a background, line and ink for each state. */
 
 .operations-scope {
+  color-scheme: dark;
   --navy: #2c4a6e;
-  --navy-deep: #1d334e;
+  --navy-deep: #16283e;
   --navy-soft: #3c6189;
   --sand: #a8c8e0;
   --coral: #e8694a;
   --amber: #e8a04a;
-  --green: #3f9e74;
-  --red: #cf4b4b;
-  --ink: #24313f;
-  --muted: #4f5f70;
-  --line: #dbe4ec;
-  --bg: #eef2f6;
-  --white: #fff;
-  --shadow: 0 10px 28px rgba(29, 51, 78, 0.12);
+  --green: #2f7f5b;
+  --red: #c24343;
+  --ink: #e0f4f7;
+  --muted: #a3b4c6;
+  --accent: #a8c8e0;
+  --line: #3a4555;
+  --line-strong: #4a5566;
+  --bg: #2a3441;
+  --surface: #1d242e;
+  --raised: #263040;
+  --ok-bg: #1f3a30;
+  --ok-line: #37624f;
+  --ok-ink: #a9dba9;
+  --warn-bg: #3d3020;
+  --warn-line: #6e5429;
+  --warn-ink: #ffc680;
+  --bad-bg: #432723;
+  --bad-line: #7a4238;
+  --bad-ink: #ffb4a1;
+  --info-bg: #22384f;
+  --info-line: #3f6285;
+  --info-ink: #b9d8ef;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 * {
@@ -47,7 +64,7 @@
   color: inherit;
 }
 .operations-scope a {
-  color: var(--navy-soft);
+  color: var(--accent);
 }
 
 /* ── Shell ─────────────────────────────────────────────────────────── */
@@ -153,7 +170,7 @@
 }
 .operations-scope #topbar {
   height: 78px;
-  background: var(--white);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -181,7 +198,7 @@
   flex-wrap: wrap;
 }
 .operations-scope .topstat {
-  background: #f2f6fa;
+  background: var(--raised);
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 6px 11px;
@@ -208,7 +225,7 @@
 /* ── Cards, panels ─────────────────────────────────────────────────── */
 
 .operations-scope .card {
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 13px;
   box-shadow: var(--shadow);
@@ -271,10 +288,10 @@
 .operations-scope .field input,
 .operations-scope .field select,
 .operations-scope .field textarea {
-  border: 1px solid #c9d6e2;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 10px;
-  background: #fff;
+  background: var(--surface);
   width: 100%;
 }
 .operations-scope .field input:focus,
@@ -282,7 +299,7 @@
 .operations-scope .field textarea:focus {
   outline: 2px solid var(--sand);
   outline-offset: 1px;
-  border-color: var(--navy-soft);
+  border-color: var(--accent);
 }
 .operations-scope .btn {
   border: 0;
@@ -290,11 +307,11 @@
   padding: 9px 14px;
   font-weight: 650;
   cursor: pointer;
-  background: #e8eef4;
-  color: var(--navy-deep);
+  background: var(--line);
+  color: var(--ink);
 }
 .operations-scope .btn:hover {
-  background: #dbe5ee;
+  background: var(--info-bg);
 }
 .operations-scope .btn.primary {
   background: var(--navy);
@@ -304,7 +321,7 @@
   background: var(--navy-soft);
 }
 .operations-scope .btn.accent {
-  background: var(--coral);
+  background: #bf4a2c;
   color: #fff;
 }
 .operations-scope .btn.accent:hover {
@@ -337,65 +354,65 @@
   white-space: nowrap;
 }
 .operations-scope .chip.ok {
-  background: #e2f4ec;
-  color: #1d6a4c;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
 }
 .operations-scope .chip.warn {
-  background: #fdf0dd;
-  color: #8a5a14;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
 }
 .operations-scope .chip.bad {
-  background: #fbe4e1;
-  color: #93291f;
+  background: var(--bad-bg);
+  color: var(--bad-ink);
 }
 .operations-scope .chip.info {
-  background: #e5eef7;
-  color: #2b5379;
+  background: var(--info-bg);
+  color: var(--info-ink);
 }
 .operations-scope .chip.mute {
-  background: #eef2f6;
-  color: #64748b;
+  background: var(--raised);
+  color: var(--muted);
 }
 .operations-scope .chip.DRAFT {
-  background: #eef2f6;
-  color: #64748b;
+  background: var(--raised);
+  color: var(--muted);
 }
 .operations-scope .chip.PENDING {
-  background: #fdf0dd;
-  color: #8a5a14;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
 }
 .operations-scope .chip.AUTHORISED,
 .operations-scope .chip.GRANTED,
 .operations-scope .chip.CONFORM {
-  background: #e2f4ec;
-  color: #1d6a4c;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
 }
 .operations-scope .chip.REFUSED,
 .operations-scope .chip.BLOCKED,
 .operations-scope .chip.DEVIATION {
-  background: #fbe4e1;
-  color: #93291f;
+  background: var(--bad-bg);
+  color: var(--bad-ink);
 }
 .operations-scope .chip.FLOWN,
 .operations-scope .chip.COVERED {
-  background: #e5eef7;
-  color: #2b5379;
+  background: var(--info-bg);
+  color: var(--info-ink);
 }
 .operations-scope .chip.SUBMITTED,
 .operations-scope .chip.REQUIRED {
-  background: #e5eef7;
-  color: #2b5379;
+  background: var(--info-bg);
+  color: var(--info-ink);
 }
 .operations-scope .chip.EXPIRED {
-  background: #fbe4e1;
-  color: #93291f;
+  background: var(--bad-bg);
+  color: var(--bad-ink);
 }
 
 /* ── Map ───────────────────────────────────────────────────────────── */
 
 .operations-scope #planMap {
   height: 440px;
-  background: #dce5ec;
+  background: var(--info-bg);
 }
 .operations-scope #planMap.leaflet-container {
   font: inherit;
@@ -430,20 +447,20 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fbfcfd;
+  background: var(--raised);
 }
 .operations-scope .check .mark {
   font-weight: 800;
   text-align: center;
 }
 .operations-scope .check.OK .mark {
-  color: var(--green);
+  color: var(--ok-ink);
 }
 .operations-scope .check.WARN .mark {
-  color: var(--amber);
+  color: var(--warn-ink);
 }
 .operations-scope .check.BLOCK .mark {
-  color: var(--red);
+  color: var(--bad-ink);
 }
 .operations-scope .check b {
   display: block;
@@ -459,7 +476,7 @@
   margin-top: 4px;
   font-family: var(--mono);
   font-size: 10.5px;
-  color: #8494a5;
+  color: var(--muted);
 }
 .operations-scope .zonelist {
   display: grid;
@@ -470,7 +487,7 @@
   border-left: 3px solid var(--sand);
   border-radius: 9px;
   padding: 10px 12px;
-  background: #fbfcfd;
+  background: var(--raised);
 }
 .operations-scope .zone.danger {
   border-left-color: var(--coral);
@@ -489,10 +506,10 @@
 .operations-scope .zone .zauth {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--navy-soft);
+  color: var(--accent);
 }
 .operations-scope .zone .zauth a {
-  color: var(--navy-soft);
+  color: var(--accent);
 }
 
 /* ── Authorisation chain ───────────────────────────────────────────── */
@@ -505,11 +522,11 @@
   border: 1px solid var(--line);
   border-radius: 11px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
 }
 .operations-scope .auth > header {
   padding: 12px 15px;
-  background: #f6f9fb;
+  background: var(--raised);
   border-bottom: 1px solid var(--line);
   display: flex;
   gap: 10px;
@@ -565,20 +582,20 @@
   gap: 10px;
   padding: 11px 14px;
   border-radius: 10px;
-  border: 1px solid #e7d4b4;
-  background: #fdf6ea;
-  color: #7a5312;
+  border: 1px solid var(--warn-line);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
   font-size: 13px;
 }
 .operations-scope .deadline.bad {
-  border-color: #eec4bd;
-  background: #fdeeeb;
-  color: #8d2b20;
+  border-color: var(--bad-line);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
 }
 .operations-scope .deadline.ok {
-  border-color: #bfe3d2;
-  background: #eaf7f1;
-  color: #1d6a4c;
+  border-color: var(--ok-line);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
 }
 .operations-scope .deadline b {
   font-family: var(--mono);
@@ -596,7 +613,7 @@
 }
 .operations-scope .tl-head {
   border-bottom: 1px solid var(--line);
-  background: #f6f9fb;
+  background: var(--raised);
   position: sticky;
   top: 0;
   z-index: 2;
@@ -642,8 +659,8 @@
     to right,
     transparent 0,
     transparent calc(100% / 32 - 1px),
-    #e8eef3 calc(100% / 32 - 1px),
-    #e8eef3 calc(100% / 32)
+    var(--line) calc(100% / 32 - 1px),
+    var(--line) calc(100% / 32)
   );
   cursor: pointer;
 }
@@ -655,8 +672,8 @@
     to right,
     transparent 0,
     transparent calc(100% / 16 - 1px),
-    #f0f4f8 calc(100% / 16 - 1px),
-    #f0f4f8 calc(100% / 16)
+    var(--line) calc(100% / 16 - 1px),
+    var(--line) calc(100% / 16)
   );
   pointer-events: none;
 }
@@ -691,10 +708,11 @@
   font-size: 10.5px;
 }
 .operations-scope .slotblock.DRAFT {
-  background: #8798a8;
+  background: var(--line-strong);
 }
 .operations-scope .slotblock.PENDING {
   background: var(--amber);
+  color: var(--surface);
 }
 .operations-scope .slotblock.AUTHORISED {
   background: var(--green);
@@ -706,7 +724,7 @@
   background: var(--navy-soft);
 }
 .operations-scope .slotblock.CANCELLED {
-  background: #b6c0ca;
+  background: var(--line-strong);
 }
 .operations-scope .slotblock.MAINTENANCE {
   background: var(--green);
@@ -742,7 +760,7 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .operations-scope .weekdays {
-  background: #f8fafc;
+  background: var(--raised);
   border-bottom: 1px solid var(--line);
 }
 .operations-scope .weekdays span {
@@ -764,13 +782,13 @@
   border-right: 0;
 }
 .operations-scope .calendar-day.outside {
-  background: #fafbfc;
+  background: var(--raised);
 }
 .operations-scope .calendar-day.outside .day-number {
-  color: #aeb8c0;
+  color: var(--muted);
 }
 .operations-scope .calendar-day.today {
-  background: #f4f9fd;
+  background: var(--raised);
 }
 .operations-scope .day-number {
   width: 24px;
@@ -792,8 +810,8 @@
   border: 0;
   border-left: 3px solid var(--coral);
   border-radius: 4px;
-  background: #fdf0ea;
-  color: #994a0d;
+  background: var(--bad-bg);
+  color: var(--warn-ink);
   text-align: left;
   padding: 3px 5px;
   margin: 3px 0;
@@ -806,28 +824,28 @@
 }
 .operations-scope .cal-event.maintenance {
   border-left-color: var(--green);
-  background: #e7f6ef;
-  color: #15684d;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
 }
 .operations-scope .cal-event.authorised {
   border-left-color: var(--green);
-  background: #e7f6ef;
-  color: #15684d;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
 }
 .operations-scope .cal-event.pending {
   border-left-color: var(--amber);
-  background: #fdf3e4;
-  color: #8a5a14;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
 }
 .operations-scope .cal-event.refused {
   border-left-color: var(--red);
-  background: #fbe4e1;
-  color: #93291f;
+  background: var(--bad-bg);
+  color: var(--bad-ink);
 }
 .operations-scope .cal-event.flowed {
   border-left-color: var(--navy-soft);
-  background: #e8eff6;
-  color: #2b5379;
+  background: var(--raised);
+  color: var(--info-ink);
 }
 
 /* ── Tables ────────────────────────────────────────────────────────── */
@@ -848,7 +866,7 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
-  background: #f8fafc;
+  background: var(--raised);
 }
 .operations-scope tr:last-child td {
   border-bottom: 0;
@@ -859,7 +877,7 @@
 .operations-scope .rowbtn {
   border: 0;
   background: transparent;
-  color: var(--navy-soft);
+  color: var(--accent);
   font-weight: 650;
   cursor: pointer;
   padding: 2px 4px;
@@ -937,8 +955,8 @@
   border-bottom: 2px solid transparent;
 }
 .operations-scope .tabs button.active {
-  color: var(--navy);
-  border-color: var(--navy);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 .operations-scope .pre {
   background: #12202f;
@@ -976,9 +994,9 @@
   transform: none;
 }
 .operations-scope .notice {
-  border: 1px solid #d5c39c;
-  background: #fdf8ec;
-  color: #6f5316;
+  border: 1px solid var(--warn-line);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
   border-radius: 10px;
   padding: 12px 14px;
   font-size: 12.5px;
@@ -988,9 +1006,9 @@
   margin-bottom: 3px;
 }
 .operations-scope .notice.blue {
-  border-color: #bfd3e6;
-  background: #eef5fb;
-  color: #2b5379;
+  border-color: var(--info-line);
+  background: var(--raised);
+  color: var(--info-ink);
 }
 
 @media (max-width: 1100px) {
@@ -1030,7 +1048,7 @@
   align-items: center;
   gap: 18px;
   flex-wrap: wrap;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 16px;
@@ -1049,7 +1067,7 @@
   color: var(--muted);
 }
 .operations-scope .wiz-title b {
-  color: var(--navy-deep);
+  color: var(--accent);
   letter-spacing: 0.01em;
 }
 .operations-scope .meter {
@@ -1059,7 +1077,7 @@
 .operations-scope .meter .bar {
   height: 8px;
   border-radius: 999px;
-  background: #e6edf4;
+  background: var(--raised);
   overflow: hidden;
 }
 .operations-scope .meter .bar i {
@@ -1146,7 +1164,7 @@
   font-size: 12.5px;
 }
 .operations-scope .wiz-steps button:hover {
-  background: #e8eff6;
+  background: var(--raised);
 }
 .operations-scope .wiz-steps .n {
   grid-row: 1 / 3;
@@ -1157,7 +1175,7 @@
   place-items: center;
   font-size: 10.5px;
   font-weight: 700;
-  background: #dfe8f1;
+  background: var(--info-bg);
   color: var(--muted);
 }
 .operations-scope .wiz-steps small {
@@ -1167,23 +1185,23 @@
   color: var(--muted);
 }
 .operations-scope .wiz-steps li.on button {
-  background: #e4eff8;
-  box-shadow: inset 0 0 0 1px #bdd6ea;
+  background: var(--info-bg);
+  box-shadow: inset 0 0 0 1px var(--info-line);
 }
 .operations-scope .wiz-steps li.on .n {
   background: var(--navy-soft);
   color: #fff;
 }
 .operations-scope .wiz-steps li.done .n {
-  background: #cfe6da;
-  color: #2c6b4b;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
 }
 .operations-scope .wiz-steps li.done button {
   font-weight: 500;
 }
 .operations-scope .lead {
   font-size: 13.5px;
-  color: #44546a;
+  color: var(--muted);
   margin: 0 0 16px;
   max-width: 82ch;
 }
@@ -1211,7 +1229,7 @@
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
-  color: var(--navy-soft);
+  color: var(--accent);
 }
 .operations-scope .wiz-grid input,
 .operations-scope .wiz-grid select,
@@ -1220,7 +1238,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 10px;
-  background: #fff;
+  background: var(--surface);
   font-size: 13px;
   transition:
     border-color 0.12s ease,
@@ -1230,8 +1248,8 @@
 .operations-scope .wiz-grid select:focus,
 .operations-scope .wiz-grid textarea:focus {
   outline: 0;
-  border-color: var(--navy-soft);
-  box-shadow: 0 0 0 3px rgba(60, 97, 137, 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(168, 200, 224, 0.14);
 }
 .operations-scope .wiz-grid textarea {
   resize: vertical;
@@ -1246,7 +1264,7 @@
 .operations-scope .wiz-grid .ref {
   display: block;
   font-size: 10.5px;
-  color: var(--navy-soft);
+  color: var(--accent);
   margin-top: 3px;
   font-family: var(--mono);
 }
@@ -1254,8 +1272,8 @@
   grid-column: 1 / -1;
 }
 .operations-scope .reqs {
-  background: #f6f9fc;
-  border: 1px solid #e2ebf3;
+  background: var(--raised);
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 13px;
   margin-bottom: 16px;
@@ -1282,14 +1300,14 @@
 }
 .operations-scope .reqs .tick {
   width: 14px;
-  color: var(--green);
+  color: var(--ok-ink);
   font-weight: 700;
 }
 .operations-scope .reqs li.miss .tick {
-  color: var(--amber);
+  color: var(--warn-ink);
 }
 .operations-scope .reqs li.miss em {
-  color: var(--amber);
+  color: var(--warn-ink);
   font-style: normal;
   font-size: 11.5px;
 }
@@ -1297,17 +1315,17 @@
   margin: 14px 0;
   padding: 11px 13px;
   border-radius: 10px;
-  background: #f2f7fb;
-  border: 1px solid #d5e4f0;
+  background: var(--raised);
+  border: 1px solid var(--line);
   font-size: 13px;
 }
 .operations-scope .wiz-note.bad {
-  background: #fdf3f3;
-  border-color: #f0cfcf;
+  background: var(--bad-bg);
+  border-color: var(--bad-line);
 }
 .operations-scope .wiz-note.ok {
-  background: #f0f8f3;
-  border-color: #cfe6da;
+  background: var(--ok-bg);
+  border-color: var(--ok-line);
 }
 .operations-scope .wiz-note ul {
   margin: 8px 0 0;
@@ -1327,7 +1345,7 @@
   border-left: 3px solid var(--amber);
   border-radius: 9px;
   padding: 9px 12px;
-  background: #fffdf8;
+  background: var(--raised);
 }
 .operations-scope .cand b {
   display: block;
@@ -1336,7 +1354,7 @@
 .operations-scope .cand span {
   display: block;
   font-size: 11.5px;
-  color: #5b6b7c;
+  color: var(--muted);
   margin-top: 3px;
 }
 .operations-scope .cand small {
@@ -1347,8 +1365,8 @@
   font-family: var(--mono);
 }
 .operations-scope .derivation {
-  background: #f4f8fb;
-  border: 1px solid #dfe9f2;
+  background: var(--raised);
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 11px 14px;
   margin: 14px 0;
@@ -1375,7 +1393,7 @@
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: var(--navy-soft);
+  color: var(--accent);
 }
 .operations-scope .mitig {
   display: flex;
@@ -1401,7 +1419,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 7px 9px;
-  background: #fff;
+  background: var(--surface);
   min-width: 200px;
   font-size: 13px;
 }
@@ -1433,7 +1451,7 @@
 }
 .operations-scope .grid td {
   padding: 7px 8px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 .operations-scope .grid tr.nr td {
@@ -1445,12 +1463,12 @@
   border-radius: 7px;
   padding: 5px 8px;
   font-size: 12.5px;
-  background: #fff;
+  background: var(--surface);
 }
 .operations-scope .grid input[type='text']:focus {
   outline: 0;
-  border-color: var(--navy-soft);
-  box-shadow: 0 0 0 3px rgba(60, 97, 137, 0.13);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(168, 200, 224, 0.13);
 }
 .operations-scope .grid .small {
   font-size: 11.5px;
@@ -1468,9 +1486,9 @@
   font-family: var(--mono);
 }
 .operations-scope .grid.sail td.hit {
-  background: #e6f0f8;
+  background: var(--info-bg);
   font-weight: 700;
-  color: var(--navy-deep);
+  color: var(--accent);
 }
 .operations-scope .lims {
   margin: 14px 0;
@@ -1493,13 +1511,13 @@
   padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
   font-size: 12.5px;
 }
 .operations-scope .lim.sel {
-  border-color: var(--navy-soft);
-  box-shadow: 0 0 0 2px rgba(60, 97, 137, 0.15);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(168, 200, 224, 0.15);
 }
 .operations-scope .lim .d {
   font-weight: 600;
@@ -1518,26 +1536,26 @@
   white-space: nowrap;
 }
 .operations-scope .lvl.low {
-  background: #e6f0fa;
-  color: #2c5b8a;
+  background: var(--info-bg);
+  color: var(--info-ink);
 }
 .operations-scope .lvl.medium {
-  background: #fdf1dd;
-  color: #8a5b12;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
 }
 .operations-scope .lvl.high {
-  background: #f9e2e2;
-  color: #9c3535;
+  background: var(--bad-bg);
+  color: var(--bad-ink);
 }
 .operations-scope .lvl.nr,
 .operations-scope .lvl.out {
-  background: #eceff2;
+  background: var(--raised);
   color: var(--muted);
 }
 .operations-scope .preview {
   max-height: 320px;
   overflow: auto;
-  background: #f7f9fb;
+  background: var(--raised);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 13px 15px;
@@ -1545,7 +1563,7 @@
   font-size: 11px;
   line-height: 1.55;
   white-space: pre-wrap;
-  color: #37485c;
+  color: var(--muted);
 }
 .operations-scope .issue {
   display: grid;
@@ -1560,14 +1578,14 @@
 }
 .operations-scope .issue span {
   font-size: 11.5px;
-  color: #5b6b7c;
+  color: var(--muted);
 }
 .operations-scope .issue.err {
-  background: #fdf3f3;
+  background: var(--bad-bg);
   border-left: 3px solid var(--red);
 }
 .operations-scope .issue.warn {
-  background: #fdf8ef;
+  background: var(--warn-bg);
   border-left: 3px solid var(--amber);
 }
 .operations-scope .wiz-summary {
@@ -1581,7 +1599,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 8px 11px;
-  background: #f4f8fb;
+  background: var(--raised);
   border-radius: 8px;
   font-size: 12.5px;
 }
@@ -1600,8 +1618,8 @@
   flex-wrap: wrap;
 }
 .operations-scope .chip.SORA {
-  background: #e6f0fa;
-  color: #2c5b8a;
+  background: var(--info-bg);
+  color: var(--info-ink);
 }
 
 /* ── In the Luavi application ─────────────────────────────────────── */
@@ -1624,6 +1642,10 @@
 #operationsOverlays dialog {
   margin: auto;
   color: var(--ink);
+  background: var(--surface);
+}
+#operationsOverlays dialog::backdrop {
+  background: rgba(10, 14, 20, 0.65);
 }
 
 /* The rail lives in the sidebar of the planner: it shares its dark
@@ -1641,9 +1663,9 @@
   align-items: center;
   gap: 8px;
   padding: 8px 20px;
-  background: #fdf3e3;
-  border-bottom: 1px solid #e8c48a;
-  color: #6b4a12;
+  background: var(--warn-bg);
+  border-bottom: 1px solid var(--warn-line);
+  color: var(--warn-ink);
   font-size: 12.5px;
 }
 .operations-scope .demo-banner span {

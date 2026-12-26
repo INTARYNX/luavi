@@ -14,9 +14,13 @@ function promptEditor(title, fields, values, onSave) {
       const v = values[f.key];
       if (f.type === 'select') {
         return (
-          '<div class="field" style="margin-top:12px"><label>' +
+          '<div class="field" style="margin-top:12px"><label for="pe-' +
+          i +
+          '">' +
           esc(f.label) +
-          '</label><select data-i="' +
+          '</label><select id="pe-' +
+          i +
+          '" data-i="' +
           i +
           '">' +
           f.options
@@ -59,9 +63,13 @@ function promptEditor(title, fields, values, onSave) {
         );
       }
       return (
-        '<div class="field" style="margin-top:12px"><label>' +
+        '<div class="field" style="margin-top:12px"><label for="pe-' +
+        i +
+        '">' +
         esc(f.label) +
-        '</label><input data-i="' +
+        '</label><input id="pe-' +
+        i +
+        '" data-i="' +
         i +
         '" type="' +
         (f.type || 'text') +
@@ -87,6 +95,9 @@ function promptEditor(title, fields, values, onSave) {
     t('Save') +
     '</button></div></form>';
   $('#operationsOverlays').appendChild(d);
+  d.addEventListener('close', () => {
+    d.remove();
+  });
   $('#peCancel', d).onclick = function () {
     d.close();
   };

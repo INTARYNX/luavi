@@ -136,14 +136,14 @@ function buildLogDialog() {
     '<h2 style="margin:0 0 14px;font-size:18px">' +
     t('Log a flight') +
     '</h2>' +
-    '<div class="field"><label>' +
+    '<div class="field"><label for="logSlotSelect">' +
     t('Slot') +
     '</label><select id="logSlotSelect"></select></div>' +
     '<input type="hidden" id="logSlotId"/>' +
-    '<div class="field" style="margin-top:12px"><label>' +
+    '<div class="field" style="margin-top:12px"><label for="logTrackFile">' +
     t('Track (simulator JSON)') +
     '</label><input type="file" id="logTrackFile" accept="application/json,.json"/></div>' +
-    '<p id="logError" style="color:var(--red);min-height:18px;margin:10px 0 0"></p>' +
+    '<p id="logError" style="color:var(--bad-ink);min-height:18px;margin:10px 0 0"></p>' +
     '<div class="row" style="justify-content:flex-end;gap:9px;margin-top:16px">' +
     '<button type="button" class="btn ghost" id="logClose">' +
     t('Cancel') +
