@@ -1068,7 +1068,7 @@ body.analysis-collapsed .panel-toggle-right {
     display: flex;
     flex-direction: column;
     height: 44px;
-    transition: height 0.25s ease;
+    transition: none; /* the menu opens and closes at once */
     overflow: hidden;
   }
   #sidebar:not(.collapsed) {

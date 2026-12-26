@@ -190,6 +190,25 @@ test('phone: every section of Operations opens and can be read', async ({ page }
   expect(problems).toEqual([]);
 });
 
+test('phone: the menu, the sections and a slot appear at once, without sliding', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const boxAfter = (action, panel) =>
+    page.evaluate(
+      ([a, p]) => {
+        document.querySelector(a).click();
+        const r = document.querySelector(p).getBoundingClientRect();
+        return [r.left, r.top, r.height];
+      },
+      [action, panel]
+    );
+  expect(await boxAfter('#tabbar [data-tab="ops"]', '#sidebar')).toEqual([0, 0, 44]);
+  expect((await boxAfter('#mobileToggle', '#sidebar'))[2]).toBe(844 - 71);
+  expect(await boxAfter('#nav [data-view="slots"]', '#sidebar')).toEqual([0, 0, 44]);
+  expect((await boxAfter('.cal-event', '#drawer')).slice(0, 2)).toEqual([0, 0]);
+  expect((await boxAfter('#drawerClose', '#drawer'))[0]).toBe(390);
+});
+
 test('landing and privacy pages load cleanly', async ({ page }) => {
   const problems = await open(page, { path: '/index.html' });
   await expect(page.locator('.hero .sub')).toContainText('drone');
