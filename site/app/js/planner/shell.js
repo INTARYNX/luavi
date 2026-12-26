@@ -94,9 +94,8 @@ function sync() {
 Array.prototype.forEach.call(tabs, (b) => {
   b.onclick = function () {
     const id = b.dataset.tab;
-    const again = id === 'ops' && operationsMode() && side.classList.contains('collapsed');
     Luavi.setMode(id === 'ops' ? 'operations' : 'plan');
-    side.classList.toggle('collapsed', !(id === 'plan' || again));
+    side.classList.toggle('collapsed', id !== 'plan');
     panel.classList.toggle('open', id === 'analysis');
     if (id === 'map')
       setTimeout(() => {

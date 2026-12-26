@@ -14,6 +14,7 @@ import { t } from '../shared/i18n.js';
 import * as OperationsData from '../operations/data.js';
 import * as OperationsRules from '../operations/rules.js';
 import * as OperationsUI from '../operations/ui.js';
+import { labelCells } from '../operations/context.js';
 import * as Sora from './engine.js';
 import * as SoraDraft from './draft.js';
 import * as SoraDossier from './dossier.js';
@@ -1400,7 +1401,26 @@ function render() {
         '</small></button></li>'
       );
     }).join('') +
-    '</ol>';
+    '</ol>' +
+    /* On a phone the list would push the form off the screen. */
+    '<select class="wiz-pick" id="wizPick" aria-label="' +
+    t('Step') +
+    '">' +
+    SoraDraft.STEPS.map((s, i) => {
+      return (
+        '<option value="' +
+        i +
+        '"' +
+        (i === cur.step ? ' selected' : '') +
+        '>' +
+        (i + 1) +
+        '. ' +
+        esc(s.label) +
+        (progress.steps[i].complete ? ' ✓' : '') +
+        '</option>'
+      );
+    }).join('') +
+    '</select>';
 
   host.innerHTML =
     '<div class="wiz-head">' +
@@ -1469,6 +1489,13 @@ function render() {
   bind();
 }
 
+function goTo(step) {
+  cur.step = step;
+  persist();
+  render();
+  $('#views').scrollTop = 0;
+}
+
 /* ── Bind ──────────────────────────────────────────────────────── */
 
 function bind() {
@@ -1533,28 +1560,22 @@ function bind() {
   });
   $$('#view-sora [data-step]').forEach((n) => {
     n.onclick = function () {
-      cur.step = num(n.dataset.step, 0);
-      persist();
-      render();
+      goTo(num(n.dataset.step, 0));
     };
   });
+  $('#wizPick').onchange = function () {
+    goTo(num(this.value, 0));
+  };
+  labelCells($('#view-sora'));
   const prev = $('#wizPrev');
   if (prev)
     prev.onclick = function () {
-      if (cur.step > 0) {
-        cur.step--;
-        persist();
-        render();
-      }
+      if (cur.step > 0) goTo(cur.step - 1);
     };
   const next = $('#wizNext');
   if (next)
     next.onclick = function () {
-      if (cur.step < SoraDraft.STEPS.length - 1) {
-        cur.step++;
-        persist();
-        render();
-      }
+      if (cur.step < SoraDraft.STEPS.length - 1) goTo(cur.step + 1);
     };
   const finish = $('#wizFinish');
   if (finish)

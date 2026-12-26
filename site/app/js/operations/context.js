@@ -158,3 +158,16 @@ export function scanAirspace(coords, shape, buffer) {
     return { features, failed, coverage: res[1] };
   });
 }
+
+/* On a phone a table is shown as a list of cards, without its header row:
+   each cell then carries the title of its column. */
+export function labelCells(root) {
+  $$('table', root).forEach((table) => {
+    const titles = $$('thead th', table).map((th) => th.textContent);
+    $$('tbody tr', table).forEach((tr) => {
+      Array.from(tr.children).forEach((td, i) => {
+        if (i && titles[i]) td.dataset.label = titles[i];
+      });
+    });
+  });
+}

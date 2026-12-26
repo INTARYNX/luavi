@@ -152,7 +152,7 @@ test('phone: bottom bar, readable analysis, nothing overflows', async ({ page })
   await page.click('#tabbar [data-tab="analysis"]');
   await expect(page.locator('#analysisPanel')).toHaveClass(/open/);
   await page.click('#tabbar [data-tab="ops"]');
-  await expect(page.locator('.demo-banner')).toBeVisible();
+  await expect(page.locator('.demo-banner > span')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -207,6 +207,55 @@ test('phone: the menu, the sections and a slot appear at once, without sliding',
   expect(await boxAfter('#nav [data-view="slots"]', '#sidebar')).toEqual([0, 0, 44]);
   expect((await boxAfter('.cal-event', '#drawer')).slice(0, 2)).toEqual([0, 0]);
   expect((await boxAfter('#drawerClose', '#drawer'))[0]).toBe(390);
+  const [, top, height] = await boxAfter('#tabbar [data-tab="analysis"]', '#analysisPanel');
+  expect(top + height).toBeCloseTo(844 - 71, 0);
+});
+
+test('phone: a section shows its content at once, with a single scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await open(page);
+  await page.click('#tabbar [data-tab="ops"]');
+  const first = {
+    mission: '#missionSummary',
+    slots: '.weekdays',
+    operator: '#operationsOperator',
+    journal: '#logTable'
+  };
+  for (const [view, content] of Object.entries(first)) {
+    await page.click(`#opsTabs [data-view="${view}"]`);
+    expect((await page.locator(content).boundingBox()).y, view).toBeLessThan(280);
+  }
+  await page.click('#opsTabs [data-view="slots"]');
+  await page
+    .locator('.calendar-day', { has: page.locator('.cal-event') })
+    .first()
+    .click();
+  await expect(page.locator('#slotList [data-open]').first()).toBeInViewport();
+  await expect(page.locator('#opsTabs')).toBeInViewport();
+  /* Nothing may move the page itself: the map would show under the content. */
+  const moved = await page.evaluate(() => {
+    document.getElementById('main').scrollTop = 200;
+    return document.getElementById('main').scrollTop + document.body.scrollTop + window.scrollY;
+  });
+  expect(moved).toBe(0);
+
+  await page.click('#opsTabs [data-view="sora"]');
+  const steps = await page.locator('#wizPick option').count();
+  for (let i = 0; i < steps; i++) {
+    await page.selectOption('#wizPick', String(i));
+    expect((await page.locator('.wiz-main .card-body').boundingBox()).y).toBeLessThan(740 / 2);
+  }
+  for (const view of ['slots', 'operator', 'journal', 'sora']) {
+    await page.click(`#opsTabs [data-view="${view}"]`);
+    const sideways = await page
+      .locator(`#view-${view} *`)
+      .evaluateAll((all) =>
+        all
+          .filter((e) => e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX))
+          .map((e) => e.id || e.className)
+      );
+    expect(sideways, view).toEqual([]);
+  }
 });
 
 test('landing and privacy pages load cleanly', async ({ page }) => {

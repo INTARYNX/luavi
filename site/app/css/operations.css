@@ -790,6 +790,12 @@
 .operations-scope .calendar-day.today {
   background: var(--raised);
 }
+.operations-scope .calendar-day {
+  cursor: pointer;
+}
+.operations-scope .calendar-day.picked {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
 .operations-scope .day-number {
   width: 24px;
   height: 24px;
@@ -857,7 +863,7 @@
 .operations-scope th,
 .operations-scope td {
   text-align: left;
-  padding: 11px 16px;
+  padding: 11px 10px;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
 }
@@ -1656,6 +1662,21 @@
   gap: 16px;
 }
 
+.operations-scope .demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#opsTabs,
+.operations-scope .wiz-pick {
+  display: none;
+}
+@media (min-width: 941px) {
+  .operations-scope .wiz-nav {
+    position: sticky;
+    top: 0;
+  }
+}
 .operations-scope .demo-banner {
   display: flex;
   flex-wrap: wrap;
@@ -1683,14 +1704,203 @@
   margin-bottom: 14px;
 }
 @media (max-width: 900px) {
+  /* The sections replace the title: one touch, and the content is there. */
   .operations-scope #topbar {
-    padding: 10px 14px;
-  }
-  .operations-scope #topbar .topstats {
     display: none;
   }
+  #opsTabs {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  #opsTabs button {
+    min-height: 44px;
+    padding: 4px 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  #opsTabs button.active {
+    border-color: var(--coral);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  /* The notice stays on top in one line; its buttons go under the content. */
+  .operations-scope #views {
+    display: flex;
+    flex-direction: column;
+  }
+  .operations-scope #views > .view {
+    order: 1;
+    flex: none;
+    padding: 12px 12px 20px;
+  }
   .operations-scope .demo-banner {
-    padding: 8px 14px;
+    display: contents;
+  }
+  .operations-scope .demo-banner > span {
+    flex: none;
+    padding: 5px 12px;
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+    font-size: 11px;
+  }
+  .operations-scope .demo-actions {
+    order: 2;
+    padding: 0 12px 20px;
+  }
+  .operations-scope .card-head {
+    padding: 12px 14px;
+  }
+  .operations-scope .card-body:not(.tight) {
+    padding: 14px;
+  }
+  .operations-scope .view > .card .card-head p,
+  .operations-scope .grid2 .card-head p,
+  .operations-scope .wiz-title b,
+  .operations-scope .wiz-title .chip {
+    display: none;
+  }
+  .operations-scope .empty {
+    padding: 14px;
+  }
+  /* The date and its arrows stay together, under the title. */
+  #dayCard .card-head > .spacer {
+    flex: none;
+    width: 100%;
+  }
+  /* Tables: one card per row, nothing to scroll sideways. */
+  .operations-scope .card-body.tight table,
+  .operations-scope .card-body.tight tbody,
+  .operations-scope .grid:not(.sail),
+  .operations-scope .grid:not(.sail) tbody {
+    display: block;
+  }
+  .operations-scope .card-body.tight thead,
+  .operations-scope .grid:not(.sail) thead {
+    display: none;
+  }
+  .operations-scope .card-body.tight tr,
+  .operations-scope .grid:not(.sail) tr {
+    display: block;
+    position: relative;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .operations-scope .grid:not(.sail) tr {
+    padding: 10px 0;
+  }
+  .operations-scope .card-body.tight tr:last-child {
+    border-bottom: 0;
+  }
+  .operations-scope .card-body.tight td,
+  .operations-scope .grid:not(.sail) td {
+    display: block;
+    position: relative;
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .operations-scope .card-body.tight td[data-label],
+  .operations-scope .grid:not(.sail) td[data-label] {
+    min-height: 26px;
+    padding-left: 38%;
+  }
+  .operations-scope td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 36%;
+    color: var(--muted);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+  .operations-scope .sail td[data-label]::before {
+    content: none;
+  }
+  .operations-scope .card-body.tight td:has(> .rowbtn) {
+    position: absolute;
+    top: 4px;
+    right: 14px;
+  }
+  .operations-scope .rowbtn {
+    min-height: 36px;
+  }
+  /* The day fits the width; the list below gives the details. */
+  .operations-scope .timeline {
+    overflow: hidden;
+  }
+  .operations-scope .tl-head,
+  .operations-scope .tl-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .operations-scope .tl-head .label,
+  .operations-scope .slotblock small {
+    display: none;
+  }
+  .operations-scope .tl-hours span {
+    width: 0;
+    padding: 6px 0;
+    white-space: nowrap;
+  }
+  .operations-scope .tl-hours span:not(:nth-child(4n + 1)) {
+    visibility: hidden;
+  }
+  .operations-scope .tl-drone {
+    padding: 8px 14px 4px;
+  }
+  .operations-scope .tl-drone b {
+    display: inline;
+    margin-right: 6px;
+  }
+  .operations-scope .tl-track {
+    height: 34px;
+  }
+  .operations-scope .slotblock {
+    top: 4px;
+    height: 26px;
+    padding: 0;
+    font-size: 0;
+  }
+  .operations-scope .grid td > small {
+    display: block;
+  }
+  .operations-scope .mitig {
+    display: block;
+  }
+  .operations-scope .mitig select {
+    width: 100%;
+    margin-top: 8px;
+  }
+  .operations-scope .wiz-steps {
+    display: none;
+  }
+  .operations-scope .wiz {
+    gap: 10px;
+  }
+  .operations-scope .wiz-pick {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .operations-scope .wiz-head {
+    gap: 0;
+    padding: 10px 14px;
+    margin-bottom: 10px;
   }
   .operations-scope .kv,
   .operations-scope .kv.wide {
@@ -1702,8 +1912,16 @@
     text-align: center;
   }
   .operations-scope .calendar-day {
-    min-height: 64px;
-    padding: 4px 3px;
+    min-height: 50px;
+    padding: 3px;
+  }
+  /* Too narrow for words: a mark, and a touch shows the day. */
+  .operations-scope .cal-event {
+    height: 7px;
+    min-height: 0;
+    padding: 0;
+    font-size: 0;
+    pointer-events: none;
   }
   /* Below 16px, iPhones zoom into the field and stay there. */
   .operations-scope input,

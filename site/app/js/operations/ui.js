@@ -98,8 +98,8 @@ function renderTop() {
     (blocked ? '<div class="topstat"><b>' + blocked + '</b> ' + t('blocked') + '</div>' : '');
 }
 
-export function renderSlots() {
-  renderCalendar();
+export function renderSlots(calendar = true) {
+  if (calendar) renderCalendar();
   renderTimeline();
   renderSlotList();
   renderTop();
@@ -118,8 +118,10 @@ export function renderSlots() {
 function switchView(name) {
   cur.view = name;
   if (Luavi.setOperationsView) Luavi.setOperationsView(name);
-  $$('#nav button').forEach((b) => {
+  $$('#nav button, #opsTabs button').forEach((b) => {
     b.classList.toggle('active', b.dataset.view === name);
+    if (b.dataset.view === name) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
   $$('.view').forEach((v) => {
     v.classList.toggle('on', v.id === 'view-' + name);
@@ -136,7 +138,7 @@ function switchView(name) {
 /* ── Wiring ────────────────────────────────────────────────────────── */
 
 function bindNav() {
-  $$('#nav button').forEach((b) => {
+  $$('#nav button, #opsTabs button').forEach((b) => {
     b.onclick = function () {
       switchView(b.dataset.view);
       /* On a phone the menu covers the view it opens. */
@@ -311,7 +313,7 @@ function renderDataBanner() {
         ? '<b>' + t('Fictitious demonstration data.') + '</b> ' + t('No operator, pilot or number is real.')
         : '<b>' + t('Your data') + '</b>, ' + t('stored in this browser.')) +
     '</span>' +
-    '<button class="btn small" data-d="empty">' +
+    '<div class="demo-actions"><button class="btn small" data-d="empty">' +
     t('Empty operator') +
     '</button>' +
     '<button class="btn small" data-d="demo">' +
@@ -319,8 +321,9 @@ function renderDataBanner() {
     '</button>' +
     '<button class="btn small" data-d="backup">' +
     t('Backup') +
-    '</button>';
-  $('#topbar').after(box);
+    '</button></div>';
+  /* Inside the scrolled area: it does not take height from the content. */
+  $('#views').prepend(box);
   box.onclick = function (e) {
     const act = e.target.getAttribute && e.target.getAttribute('data-d');
     if (!act) return;

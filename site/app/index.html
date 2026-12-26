@@ -427,6 +427,13 @@
 
       <!-- Operations: a mode of the application, in the same shell -->
       <div id="operationsStage" class="operations-scope" hidden>
+        <nav id="opsTabs" data-i18n-label="Operations">
+          <button type="button" data-view="mission" data-i18n="Current flight">Current flight</button>
+          <button type="button" data-view="slots" data-i18n="Slots">Slots</button>
+          <button type="button" data-view="sora">SORA 2.5</button>
+          <button type="button" data-view="operator" data-i18n="Operator">Operator</button>
+          <button type="button" data-view="journal" data-i18n="Flight log">Flight log</button>
+        </nav>
         <header id="topbar">
           <div>
             <div class="kicker" id="topKicker" data-i18n="Operations">Operations</div>
@@ -510,7 +517,7 @@
               </div>
             </div>
 
-            <div class="card">
+            <div class="card" id="dayCard">
               <div class="card-head">
                 <div>
                   <h2 data-i18n="Operator slots">Operator slots</h2>

@@ -2,7 +2,7 @@
 
 import { t, lang } from '../shared/i18n.js';
 import { ops } from './state.js';
-import { $, esc, operator } from './context.js';
+import { $, esc, operator, labelCells } from './context.js';
 
 /* ── Operator view ─────────────────────────────────────────────────────── */
 
@@ -175,6 +175,8 @@ export function renderOperator() {
       })
       .join('') +
     '</tbody></table>';
+
+  labelCells($('#view-operator'));
 
   $('#standingList').innerHTML = (ops.state.standing || []).length
     ? (ops.state.standing || [])

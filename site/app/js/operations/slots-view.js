@@ -5,6 +5,7 @@ import * as OperationsData from './data.js';
 import * as OperationsRules from './rules.js';
 import { ops } from './state.js';
 import { persist, renderSlots } from './ui.js';
+import { IS_MOBILE } from '../planner/planner.js';
 import {
   $,
   $$,
@@ -18,7 +19,8 @@ import {
   dateLong,
   toast,
   contextFor,
-  scanAirspace
+  scanAirspace,
+  labelCells
 } from './context.js';
 import { renderDrawer } from './slot-drawer.js';
 import { openSlotDialog } from './slot-dialog.js';
@@ -238,6 +240,7 @@ export function renderCalendar() {
     cell.className = 'calendar-day';
     if (date.getMonth() !== cursor.getMonth()) cell.classList.add('outside');
     if (key === todayKey()) cell.classList.add('today');
+    if (key === cur.date) cell.classList.add('picked');
     cell.innerHTML = '<span class="day-number">' + date.getDate() + '</span>';
 
     ops.state.slots
@@ -267,6 +270,19 @@ export function renderCalendar() {
         cell.appendChild(btn);
       });
 
+    /* One click shows the day. The calendar is kept as it is, so that the
+       second click of a double click still finds its cell. */
+    cell.onclick = function () {
+      cur.date = key;
+      $('#slotDate').value = key;
+      $$('.picked', grid).forEach((c) => c.classList.remove('picked'));
+      cell.classList.add('picked');
+      renderSlots(false);
+      if (IS_MOBILE) {
+        const views = $('#views');
+        views.scrollTop += $('#dayCard').getBoundingClientRect().top - views.getBoundingClientRect().top - 12;
+      }
+    };
     cell.ondblclick = function () {
       cur.date = key;
       $('#slotDate').value = key;
@@ -337,6 +353,7 @@ export function renderSlotList() {
       })
       .join('') +
     '</tbody></table>';
+  labelCells(box);
   $$('[data-open]', box).forEach((b) => {
     b.onclick = function () {
       openSlot(b.dataset.open);

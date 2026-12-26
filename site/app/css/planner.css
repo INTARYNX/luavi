@@ -1112,6 +1112,7 @@ body.analysis-collapsed .panel-toggle-right {
     min-height: 0;
     margin-top: 0;
     overflow: hidden;
+    overflow: clip; /* "hidden" can still be scrolled by a focus or a script */
   }
 
   /* Analysis = bottom sheet, ALWAYS above leaflet controls */
@@ -1127,7 +1128,6 @@ body.analysis-collapsed .panel-toggle-right {
     border-top: 1px solid var(--border);
     border-radius: 16px 16px 0 0;
     transform: translateY(calc(100% - 60px));
-    transition: transform 0.3s ease;
     z-index: 9999;
     box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4);
     overflow: hidden;

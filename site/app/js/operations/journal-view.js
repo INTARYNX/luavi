@@ -5,7 +5,7 @@ import * as OperationsData from './data.js';
 import * as OperationsRules from './rules.js';
 import { ops } from './state.js';
 import { persist, renderSlots } from './ui.js';
-import { $, $$, esc, scanCache, dateLong, toast, contextFor } from './context.js';
+import { $, $$, esc, scanCache, dateLong, toast, contextFor, labelCells } from './context.js';
 
 /* ── Journal ───────────────────────────────────────────────────────── */
 
@@ -76,6 +76,7 @@ export function renderJournal() {
         })
         .join('') +
       '</tbody></table>';
+    labelCells(box);
     $$('[data-flight]', box).forEach((b) => {
       b.onclick = function () {
         const s = OperationsData.slot(ops.state, b.dataset.flight);
