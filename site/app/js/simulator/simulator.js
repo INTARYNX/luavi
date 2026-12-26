@@ -202,13 +202,13 @@ function flyToAndLoad() {
     destination: Cesium.Cartesian3.fromDegrees(lon, lat, 1500),
     duration: 2,
     complete() {
-      setWaitSub('Loading terrain tiles…');
-      waitForTilesLoaded(buildRoute);
+      setWaitSub('Computing flight path…');
+      buildRoute();
     }
   });
 }
 
-function waitForTilesLoaded(cb) {
+export function waitForTilesLoaded(cb) {
   let attempts = 0;
   function check() {
     attempts++;

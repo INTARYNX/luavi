@@ -10,7 +10,8 @@ import {
   horizontalDistance,
   getDroneModelUri,
   setWaitSub,
-  setStatus
+  setStatus,
+  waitForTilesLoaded
 } from './simulator.js';
 import { frameDrone, followDrone, updatePathLineWidth, droneWheelZoom, droneMouseOrbit } from './camera.js';
 import { startHud } from './hud.js';
@@ -62,17 +63,20 @@ export function buildRoute() {
     });
   }
 
-  // Real terrain heights along the route (most detailed level available);
-  // the tiles currently loaded on screen are only the fallback.
+  // Real terrain heights along the route (most detailed level available). The
+  // tiles on screen are only the fallback, so they are waited for only then.
   let settled = false;
   function proceed(heights) {
     if (settled) return;
     settled = true;
     buildFlight(route, routeCaps, heights);
   }
-  const timer = setTimeout(() => {
-    proceed(globeHeights());
-  }, 8000);
+  function useLoadedTiles() {
+    if (settled) return;
+    setWaitSub('Loading terrain tiles…');
+    waitForTilesLoaded(() => proceed(globeHeights()));
+  }
+  const timer = setTimeout(useLoadedTiles, 8000);
   try {
     const samples = route.map((c) => {
       return Cesium.Cartographic.fromDegrees(c[0], c[1]);
@@ -80,23 +84,22 @@ export function buildRoute() {
     Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, samples)
       .then((res) => {
         clearTimeout(timer);
-        let fallback = null;
-        proceed(
-          res.map((c, i) => {
-            if (typeof c.height === 'number' && isFinite(c.height)) return c.height;
-            fallback = fallback || globeHeights();
-            return fallback[i];
-          })
-        );
+        const known = (c) => typeof c.height === 'number' && isFinite(c.height);
+        if (res.every(known)) proceed(res.map((c) => c.height));
+        else
+          waitForTilesLoaded(() => {
+            const fallback = globeHeights();
+            proceed(res.map((c, i) => (known(c) ? c.height : fallback[i])));
+          });
       })
       .catch((e) => {
         console.warn('Terrain sampling failed, using loaded tiles', e);
         clearTimeout(timer);
-        proceed(globeHeights());
+        useLoadedTiles();
       });
   } catch (e) {
     clearTimeout(timer);
-    proceed(globeHeights());
+    useLoadedTiles();
   }
 }
 

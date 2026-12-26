@@ -183,11 +183,8 @@ function assessObstacles() {
   const positions = idx.map((i) => {
     return Cesium.Cartesian3.fromDegrees(S.lon[i], S.lat[i], 0);
   });
-  // the zone volumes, the path and the drone are drawn in the scene too: they
-  // are not obstacles and must not be hit by the height probe
-  const ignore = sim.zoneEntities.concat(sim.pathLineEntities);
-  if (sim.droneEntity) ignore.push(sim.droneEntity);
-  const measure = viewer.scene.clampToHeightMostDetailed(positions, ignore).then((clamped) => {
+  return probeSurface(positions).then((clamped) => {
+    if (!clamped) return null;
     let minClear = Infinity,
       at = 0,
       tallest = 0,
@@ -208,9 +205,6 @@ function assessObstacles() {
         at = S.d[i];
       }
     });
-    // A probe that misses many points means the 3D tiles were not there to be
-    // hit: a figure built on the few hits would look reliable and not be.
-    if (n < 0.9 * idx.length) return null;
     return {
       minClearanceM: Math.round(minClear),
       atMeters: Math.round(at),
@@ -219,12 +213,52 @@ function assessObstacles() {
       sampled: n
     };
   });
-  const timeout = new Promise((res) => {
-    setTimeout(() => {
-      res(null);
-    }, 15000);
-  });
-  return Promise.race([measure, timeout]);
+}
+
+/* Highest surface under each position. A probe that misses many points means the
+   3D tiles were not there to be hit: a figure built on the few hits would look
+   reliable and not be, so the answer is null, as it is when time runs out.
+   Every probe renders the scene once more and waits for the graphics card.
+   Asked all at once, the probes of a long route froze the page for tens of
+   seconds, so only a few run at a time and they stop once the answer is null. */
+const PROBE_PARALLEL = 4,
+  PROBE_DEADLINE = 30000, // ms
+  PROBE_MAX_MISSES = 0.1; // share of the positions
+async function probeSurface(positions) {
+  const scene = viewer.scene;
+  const deadline = performance.now() + PROBE_DEADLINE;
+  const out = new Array(positions.length);
+  const maxMisses = PROBE_MAX_MISSES * positions.length;
+  let next = 0,
+    misses = 0;
+  async function worker() {
+    while (next < positions.length && misses <= maxMisses && performance.now() < deadline) {
+      const i = next++;
+      out[i] = (await scene.clampToHeightMostDetailed([positions[i]]))[0];
+      if (!out[i]) misses++;
+    }
+  }
+
+  /* The path, the drone and the zone volumes are drawn in the scene too, but
+     they are not obstacles. Excluding them by name costs one more render per
+     line crossed; the probes run between two frames, so the entities are
+     hidden there and shown again before the next frame is drawn. */
+  const entities = [];
+  for (let i = 0; i < scene.primitives.length; i++) {
+    const p = scene.primitives.get(i);
+    if (p instanceof Cesium.PrimitiveCollection) entities.push(p);
+  }
+  const show = (on) => entities.forEach((p) => (p.show = on));
+  const stopHiding = scene.postRender.addEventListener(() => show(false));
+  const stopShowing = scene.preUpdate.addEventListener(() => show(true));
+  try {
+    await Promise.all(Array.from({ length: PROBE_PARALLEL }, worker));
+  } finally {
+    stopHiding();
+    stopShowing();
+    show(true);
+  }
+  return next < positions.length || misses > maxMisses ? null : out;
 }
 
 function finishReport(obstacles) {
