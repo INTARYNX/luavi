@@ -1111,6 +1111,7 @@ body.analysis-collapsed .panel-toggle-right {
     flex: 1;
     min-height: 0;
     margin-top: 0;
+    overflow: hidden;
   }
 
   /* Analysis = bottom sheet, ALWAYS above leaflet controls */
@@ -1560,6 +1561,11 @@ dialog.sheet .chk {
   #tabbar button[aria-current='page'] span {
     font-weight: 700;
   }
+  /* The visible height: 100vh runs under the address bar of phones. */
+  html,
+  body {
+    height: 100dvh;
+  }
   body {
     padding-bottom: 71px;
   }
@@ -1582,9 +1588,6 @@ dialog.sheet .chk {
   .modal-window {
     height: calc(100dvh - 71px);
     margin-bottom: 71px;
-  }
-  #drawer {
-    bottom: 71px;
   }
 }
 

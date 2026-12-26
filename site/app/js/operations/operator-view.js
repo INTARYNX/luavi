@@ -11,7 +11,7 @@ export function renderOperator() {
   const ins = c.insurance || {};
   const insOk = Number(ins.sumCHF) >= 1000000 && (!ins.validUntil || new Date(ins.validUntil) > new Date());
   $('#operationsOperator').innerHTML =
-    '<dl class="kv" style="grid-template-columns:170px 1fr">' +
+    '<dl class="kv wide">' +
     '<dt>' +
     t('Operator') +
     '</dt><dd>' +

@@ -243,6 +243,7 @@
 }
 .operations-scope .card-body.tight {
   padding: 0;
+  overflow-x: auto;
 }
 .operations-scope .grid2 {
   display: grid;
@@ -533,15 +534,19 @@
 }
 .operations-scope .kv {
   display: grid;
-  grid-template-columns: 132px 1fr;
+  grid-template-columns: 132px minmax(0, 1fr);
   gap: 8px;
   font-size: 12.5px;
+}
+.operations-scope .kv.wide {
+  grid-template-columns: 160px minmax(0, 1fr);
 }
 .operations-scope .kv dt {
   color: var(--muted);
 }
 .operations-scope .kv dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .operations-scope .kv dd.mono,
 .operations-scope .mono {
@@ -734,7 +739,7 @@
 .operations-scope .weekdays,
 .operations-scope .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .operations-scope .weekdays {
   background: #f8fafc;
@@ -990,7 +995,7 @@
 
 @media (max-width: 1100px) {
   .operations-scope .grid2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 820px) {
@@ -1611,6 +1616,16 @@
   background: var(--bg);
 }
 
+/* Holds the drawer and the messages, which place themselves: it takes no
+   room, or it would push the map out of the column layout of phones. */
+#operationsOverlays.operations-scope {
+  display: contents;
+}
+#operationsOverlays dialog {
+  margin: auto;
+  color: var(--ink);
+}
+
 /* The rail lives in the sidebar of the planner: it shares its dark
    background instead of painting one of its own. */
 #side.operations-scope {
@@ -1655,5 +1670,36 @@
   }
   .operations-scope .demo-banner {
     padding: 8px 14px;
+  }
+  .operations-scope .kv,
+  .operations-scope .kv.wide {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .operations-scope .weekdays span {
+    padding: 9px 0;
+    letter-spacing: 0;
+    text-align: center;
+  }
+  .operations-scope .calendar-day {
+    min-height: 64px;
+    padding: 4px 3px;
+  }
+  /* Below 16px, iPhones zoom into the field and stay there. */
+  .operations-scope input,
+  .operations-scope select,
+  .operations-scope textarea {
+    font-size: 16px;
+  }
+  .operations-scope .tabs {
+    overflow-x: auto;
+  }
+  /* Above the bottom tab bar. */
+  .operations-scope #drawer {
+    bottom: 71px;
+  }
+  .operations-scope .toast {
+    left: 14px;
+    right: 14px;
+    bottom: 85px;
   }
 }

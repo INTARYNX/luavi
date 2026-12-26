@@ -15,7 +15,7 @@
    rules in OperationsRules, the airspace in zones.js, the mission in the planner. */
 
 import { t, lang } from '../shared/i18n.js';
-import { Luavi } from '../planner/planner.js';
+import { Luavi, IS_MOBILE } from '../planner/planner.js';
 import * as OperationsData from './data.js';
 import * as OperationsRules from './rules.js';
 import * as DataPanel from '../planner/data-panel.js';
@@ -124,6 +124,7 @@ function switchView(name) {
   $$('.view').forEach((v) => {
     v.classList.toggle('on', v.id === 'view-' + name);
   });
+  $('#views').scrollTop = 0;
   if (name === 'slots') renderSlots();
   if (name === 'operator') renderOperator();
   if (name === 'journal') renderJournal();
@@ -138,16 +139,10 @@ function bindNav() {
   $$('#nav button').forEach((b) => {
     b.onclick = function () {
       switchView(b.dataset.view);
-      const side = $('#side');
-      if (side) side.classList.remove('open');
+      /* On a phone the menu covers the view it opens. */
+      if (IS_MOBILE) $('#sidebar').classList.add('collapsed');
     };
   });
-  const menu = $('#menuBtn');
-  if (menu)
-    menu.onclick = function () {
-      const side = $('#side');
-      if (side) side.classList.toggle('open');
-    };
   $('#drawerClose').onclick = closeDrawer;
 }
 

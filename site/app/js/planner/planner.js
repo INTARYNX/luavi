@@ -1286,6 +1286,7 @@ function setMode(mode) {
   if (rail) rail.hidden = mode !== 'operations';
   if (stage) stage.hidden = mode !== 'operations';
   if (mode === 'operations') {
+    if (IS_MOBILE) document.getElementById('sidebar').classList.add('collapsed');
     OperationsUI.open(operationsView);
   } else if (map) {
     setTimeout(() => {

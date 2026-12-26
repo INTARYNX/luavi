@@ -86,7 +86,7 @@ function promptEditor(title, fields, values, onSave) {
     '<button type="submit" class="btn primary">' +
     t('Save') +
     '</button></div></form>';
-  document.body.appendChild(d);
+  $('#operationsOverlays').appendChild(d);
   $('#peCancel', d).onclick = function () {
     d.close();
   };

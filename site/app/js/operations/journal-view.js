@@ -152,7 +152,7 @@ function buildLogDialog() {
     t('Check and record') +
     '</button></div>' +
     '</form>';
-  document.body.appendChild(d);
+  $('#operationsOverlays').appendChild(d);
   $('#logClose').onclick = function () {
     d.close();
   };

@@ -208,7 +208,7 @@ export function renderDrawer() {
     const pilot = OperationsData.member(ops.state, slot.pilotId) || {};
     const drone = OperationsData.drone(ops.state, slot.droneId) || {};
     h +=
-      '<div class="card"><div class="card-body"><dl class="kv" style="grid-template-columns:150px 1fr">' +
+      '<div class="card"><div class="card-body"><dl class="kv wide">' +
       '<dt>' +
       t('Flight site') +
       '</dt><dd>' +

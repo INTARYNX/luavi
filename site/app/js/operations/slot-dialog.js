@@ -84,7 +84,7 @@ function buildDialog() {
     t('Create the slot') +
     '</button></div>' +
     '</form>';
-  document.body.appendChild(d);
+  $('#operationsOverlays').appendChild(d);
   $('#slotCancel').onclick = function () {
     d.close();
   };

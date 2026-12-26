@@ -156,6 +156,40 @@ test('phone: bottom bar, readable analysis, nothing overflows', async ({ page })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test('phone: every section of Operations opens and can be read', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const problems = await open(page);
+  const inSight = async (selector) => {
+    const top = await page.locator(selector).evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return e.contains(document.elementFromPoint(r.left + r.width / 2, Math.max(r.top, 0) + 20));
+    });
+    expect(top, selector + ' is covered').toBe(true);
+  };
+  await page.click('#tabbar [data-tab="ops"]');
+  await inSight('#view-mission .card >> nth=0');
+  for (const view of ['slots', 'sora', 'operator', 'journal', 'mission']) {
+    await page.click('#mobileToggle');
+    await page.click(`#nav [data-view="${view}"]`);
+    await expect(page.locator('#sidebar')).toHaveClass(/collapsed/);
+    await expect(page.locator('#sidebar')).toHaveCSS('height', '44px');
+    await inSight('#view-' + view);
+    expect((await page.locator('#views').boundingBox()).height).toBeGreaterThan(400);
+    expect(await page.locator('#views').evaluate((e) => e.scrollWidth - e.clientWidth), view).toBe(0);
+  }
+  await page.click('#mobileToggle');
+  await page.click('#nav [data-view="operator"]');
+  await page.click('#btnAddMember');
+  const dialog = page.locator('#operationsOverlays dialog[open]');
+  await expect(dialog.locator('.btn.primary')).toHaveCSS('background-color', 'rgb(44, 74, 110)');
+  await dialog.locator('.btn.ghost').click();
+  await page.click('#mobileToggle');
+  await page.click('#nav [data-view="mission"]');
+  await page.click('#btnBackToPlanTop');
+  await expect(page.locator('#tabbar [data-tab="map"]')).toHaveAttribute('aria-current', 'page');
+  expect(problems).toEqual([]);
+});
+
 test('landing and privacy pages load cleanly', async ({ page }) => {
   const problems = await open(page, { path: '/index.html' });
   await expect(page.locator('.hero .sub')).toContainText('drone');

@@ -77,7 +77,15 @@ const panel = document.getElementById('analysisPanel');
 const operationsMode = function () {
   return !document.getElementById('operationsStage').hidden;
 };
-function mark(id) {
+/* The bar follows what is on screen, however the user got there. */
+function sync() {
+  const id = operationsMode()
+    ? 'ops'
+    : panel.classList.contains('open')
+      ? 'analysis'
+      : side.classList.contains('collapsed')
+        ? 'map'
+        : 'plan';
   Array.prototype.forEach.call(tabs, (b) => {
     if (b.dataset.tab === id) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
@@ -90,14 +98,17 @@ Array.prototype.forEach.call(tabs, (b) => {
     Luavi.setMode(id === 'ops' ? 'operations' : 'plan');
     side.classList.toggle('collapsed', !(id === 'plan' || again));
     panel.classList.toggle('open', id === 'analysis');
-    mark(id);
     if (id === 'map')
       setTimeout(() => {
         map.invalidateSize();
       }, 300);
   };
 });
-mark(window.location.hash === '#operations' ? 'ops' : 'map');
+const watcher = new MutationObserver(sync);
+watcher.observe(side, { attributeFilter: ['class'] });
+watcher.observe(panel, { attributeFilter: ['class'] });
+watcher.observe(document.getElementById('operationsStage'), { attributeFilter: ['hidden'] });
+sync();
 
 /* Offline banner */
 const banner = document.createElement('div');
