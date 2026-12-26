@@ -393,8 +393,25 @@
       }
 
       @media (max-width: 900px) {
+        html {
+          scroll-padding-top: 124px;
+        }
+        /* The sections stay one tap away, on a second row. */
+        .nav-in {
+          flex-wrap: wrap;
+          height: auto;
+          padding-block: 13px 0;
+          row-gap: 0;
+        }
         .nav-links {
-          display: none;
+          order: 1;
+          flex: 1 1 100%;
+          justify-content: space-between;
+          gap: 8px;
+          margin: 0;
+        }
+        .nav-links a {
+          padding-block: 11px;
         }
         .hero-top,
         .split,
@@ -410,6 +427,9 @@
         }
         body {
           font-size: 16px;
+        }
+        .nav-links {
+          font-size: 14px;
         }
         /* Keep the map and the analysis readable instead of shrinking the whole screen. */
         .hero .shot img {
