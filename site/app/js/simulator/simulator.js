@@ -9,10 +9,11 @@ import { openReport, closeReport, printReport, downloadReport, toggleZones } fro
 export let fd = null;
 export let viewer = null;
 export let coordinatesFlyOver = [];
-export let osmTileset = null;
 let isFreeFlight = false;
 export const PIP = { ready: false, busy: false, frames: 0, last: 0, fov: 0, drawMs: 0, sig: '', error: null };
 export let osmBuildingsTileset = null; // OSM buildings, awaited before the ground view is revealed
+let resolveBuildings;
+export const buildingsReady = new Promise((resolve) => (resolveBuildings = resolve)); // the same, or null if they failed
 /* Rest height of the drone model: drone.glb spans -0.084 .. +0.069 m vertically,
    so its origin sits 0.086 m above the ground when the skids touch down. */
 export const DRONE_REST_OFFSET = 0.086;
@@ -158,10 +159,11 @@ async function initCesium() {
   setTimeout(async () => {
     try {
       const buildings = await Cesium.createOsmBuildingsAsync();
-      osmTileset = viewer.scene.primitives.add(buildings);
-      osmBuildingsTileset = buildings;
+      osmBuildingsTileset = viewer.scene.primitives.add(buildings);
+      resolveBuildings(buildings);
     } catch (e) {
       console.warn('OSM Buildings failed to load', e);
+      resolveBuildings(null);
     }
   }, 1500);
 }

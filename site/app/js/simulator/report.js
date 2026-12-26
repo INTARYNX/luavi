@@ -279,11 +279,11 @@ function feasibilityOf(model, meta, obstacles) {
       'Wind of ' + model.wind.speed + ' m/s is above the ' + model.wind.limit + ' m/s limit assumed for this class.'
     );
   }
-  if (obstacles) {
+  if (obstacles && typeof obstacles.minClearanceM === 'number') {
     if (obstacles.minClearanceM < 0) {
       flag(
         'OBSTACLE',
-        'The route passes through a building or the terrain (' +
+        'The route passes through a building (' +
           obstacles.minClearanceM +
           ' m) around ' +
           obstacles.atMeters +
@@ -331,6 +331,14 @@ function mmss(s) {
   const m = Math.floor(s / 60),
     r = Math.floor(s % 60);
   return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+}
+
+function buildingsText(o) {
+  if (!o) return 'not assessed';
+  if (o.pending) return 'being checked…';
+  const scope = ' (checked every ' + o.everyM + ' m at most)';
+  if (o.minClearanceM === null) return 'no building under the route' + scope;
+  return 'min ' + o.minClearanceM + ' m, tallest ' + o.tallestM + ' m' + scope;
 }
 
 function render(r) {
@@ -394,12 +402,7 @@ function render(r) {
         fz.windSpeed ? fz.windSpeed + ' m/s from ' + fz.windFrom + '° (limit ' + fz.windLimit + ')' : 'calm'
       ) +
       (fz.windSpeed ? cell('Max crab angle', fz.maxCrabDeg + '°') : '') +
-      (fz.obstacles
-        ? cell(
-            'Clearance to buildings',
-            'min ' + fz.obstacles.minClearanceM + ' m (tallest ' + fz.obstacles.tallestM + ' m)'
-          )
-        : cell('Buildings', 'not assessed')) +
+      cell('Clearance to buildings', buildingsText(fz.obstacles)) +
       '</div>' +
       '<p class="rp-foot">Generic C2 multirotor model (3.5 kg, ' +
       fz.batteryWh +

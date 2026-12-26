@@ -3,7 +3,7 @@
 import * as Zones from '../shared/zones.js';
 import * as FlightReport from './report.js';
 import { sim } from './state.js';
-import { fd, viewer, osmTileset } from './simulator.js';
+import { fd, viewer, buildingsReady } from './simulator.js';
 
 /* ─── Nearby zones (alerts + mini-map) ────────── */
 export function fetchNearbyZones(flightData) {
@@ -159,106 +159,133 @@ export function checkZoneAlert(lon, lat) {
    (report.js) and draws the zone volumes in 3D. */
 function onZonesLoaded() {
   if (!sim.flightSamples) return;
-  // buildings are measured first (they may take a few seconds to load);
-  // a failure there never blocks the rest of the report
+  // The airspace verdict does not wait for the buildings, which take a few
+  // seconds to load: the report is completed when they are measured.
+  finishReport({ pending: true });
+  drawZoneVolumes();
+  const zbtn = document.getElementById('btnZones');
+  if (zbtn) zbtn.disabled = !sim.zoneEntities.length;
   assessObstacles()
     .catch((e) => {
       console.warn('Obstacle check failed', e);
       return null;
     })
-    .then(finishReport);
-}
-
-/* Clearance between the drone and the highest surface under it — terrain or
-   OSM building. The surface height comes from the loaded 3D tiles; building
-   heights in OpenStreetMap are incomplete or approximate, so this is an
-   indication, not a guarantee. Resolves to null when it cannot be measured. */
-function assessObstacles() {
-  const S = sim.flightSamples;
-  if (!osmTileset || !S || !viewer.scene.clampToHeightSupported) return Promise.resolve(null);
-  const idx = [],
-    stride = Math.max(1, Math.ceil(S.t.length / 400));
-  for (let i = 0; i < S.t.length; i += stride) if (S.agl[i] > 5) idx.push(i);
-  if (!idx.length) return Promise.resolve(null);
-  const positions = idx.map((i) => {
-    return Cesium.Cartesian3.fromDegrees(S.lon[i], S.lat[i], 0);
-  });
-  return probeSurface(positions).then((clamped) => {
-    if (!clamped) return null;
-    let minClear = Infinity,
-      at = 0,
-      tallest = 0,
-      tight = 0,
-      n = 0;
-    clamped.forEach((c, k) => {
-      if (!c) return;
-      const i = idx[k];
-      const surface = Cesium.Cartographic.fromCartesian(c).height;
-      const droneH = S.amsl[i] + Zones.GEOID_UNDULATION;
-      const ground = droneH - S.agl[i];
-      n++;
-      tallest = Math.max(tallest, surface - ground);
-      const clearance = droneH - surface;
-      if (clearance < 10) tight++;
-      if (clearance < minClear) {
-        minClear = clearance;
-        at = S.d[i];
-      }
+    .then((obstacles) => {
+      finishReport(obstacles);
+      if (document.getElementById('reportOverlay').classList.contains('show')) openReport();
     });
-    return {
-      minClearanceM: Math.round(minClear),
-      atMeters: Math.round(at),
-      tallestM: Math.round(Math.max(0, tallest)),
-      tightPoints: tight,
-      sampled: n
-    };
-  });
 }
 
-/* Highest surface under each position. A probe that misses many points means the
-   3D tiles were not there to be hit: a figure built on the few hits would look
-   reliable and not be, so the answer is null, as it is when time runs out.
+/* Clearance between the drone and the OSM buildings under it. Building heights
+   in OpenStreetMap are incomplete or approximate and the route is checked at
+   intervals, so this is an indication, not a guarantee. Resolves to null when
+   it cannot be measured. */
+const PROBE_POINTS = 400;
+async function assessObstacles() {
+  const S = sim.flightSamples;
+  if (!S || !viewer.scene.clampToHeightSupported) return null;
+  const idx = [],
+    stride = Math.max(1, Math.ceil(S.t.length / PROBE_POINTS));
+  for (let i = 0; i < S.t.length; i += stride) if (S.agl[i] > 5) idx.push(i);
+  if (!idx.length) return null;
+  const roofs = await probeBuildings(
+    idx.map((i) => Cesium.Cartesian3.fromDegrees(S.lon[i], S.lat[i], 0)),
+    performance.now() + PROBE_DEADLINE
+  );
+  if (!roofs) return null;
+  let minClear = null,
+    at = 0,
+    tallest = 0,
+    tight = 0,
+    over = 0,
+    gap = 0;
+  roofs.forEach((c, k) => {
+    const i = idx[k];
+    if (k) gap = Math.max(gap, S.d[i] - S.d[idx[k - 1]]);
+    if (!c) return;
+    const surface = Cesium.Cartographic.fromCartesian(c).height;
+    const droneH = S.amsl[i] + Zones.GEOID_UNDULATION;
+    const clearance = droneH - surface;
+    over++;
+    tallest = Math.max(tallest, surface - (droneH - S.agl[i]));
+    if (clearance < 10) tight++;
+    if (minClear === null || clearance < minClear) {
+      minClear = clearance;
+      at = S.d[i];
+    }
+  });
+  return {
+    minClearanceM: minClear === null ? null : Math.round(minClear), // null: no building under the points checked
+    atMeters: Math.round(at),
+    tallestM: Math.round(tallest),
+    tightPoints: tight,
+    overBuildings: over,
+    sampled: idx.length,
+    everyM: Math.ceil(gap)
+  };
+}
+
+/* Roof under each position, undefined where there is no building. The answer is
+   null when buildings failed to load or time runs out: a gap in the data must
+   never look like free space.
    Every probe renders the scene once more and waits for the graphics card.
    Asked all at once, the probes of a long route froze the page for tens of
-   seconds, so only a few run at a time and they stop once the answer is null. */
+   seconds, so only a few run at a time. */
 const PROBE_PARALLEL = 4,
-  PROBE_DEADLINE = 30000, // ms
-  PROBE_MAX_MISSES = 0.1; // share of the positions
-async function probeSurface(positions) {
+  PROBE_DEADLINE = 60000; // ms
+async function probeBuildings(positions, deadline) {
   const scene = viewer.scene;
-  const deadline = performance.now() + PROBE_DEADLINE;
-  const out = new Array(positions.length);
-  const maxMisses = PROBE_MAX_MISSES * positions.length;
-  let next = 0,
-    misses = 0;
-  async function worker() {
-    while (next < positions.length && misses <= maxMisses && performance.now() < deadline) {
-      const i = next++;
-      out[i] = (await scene.clampToHeightMostDetailed([positions[i]]))[0];
-      if (!out[i]) misses++;
+  let stopped = false,
+    stop;
+  const interrupted = new Promise((resolve) => {
+    stop = () => {
+      stopped = true;
+      resolve(null);
+    };
+  });
+  const timer = setTimeout(stop, deadline - performance.now());
+  const cleanup = [() => clearTimeout(timer)];
+
+  async function probeAll() {
+    const tileset = await buildingsReady;
+    if (!tileset || stopped) return null;
+    cleanup.push(tileset.tileFailed.addEventListener(stop));
+
+    /* Only buildings may answer: the ground is known already and is loaded only
+       around the camera, and the path, the drone and the zones are no obstacles.
+       The probes run between two frames, so all of it is hidden there and shown
+       again before the next frame is drawn. */
+    let hidden = [];
+    const hide = () => {
+      const all = [scene.globe];
+      for (let i = 0; i < scene.primitives.length; i++) all.push(scene.primitives.get(i));
+      hidden = all.filter((p) => p !== tileset && p.show);
+      hidden.forEach((p) => (p.show = false));
+    };
+    const restore = () => {
+      hidden.forEach((p) => (p.show = true));
+      hidden = [];
+    };
+    cleanup.push(scene.postRender.addEventListener(hide), scene.preUpdate.addEventListener(restore), restore);
+
+    const out = new Array(positions.length);
+    let next = 0;
+    async function worker() {
+      while (next < positions.length && !stopped) {
+        const i = next++;
+        out[i] = (await scene.clampToHeightMostDetailed([positions[i]]))[0];
+      }
     }
+    await Promise.all(Array.from({ length: PROBE_PARALLEL }, worker));
+    return stopped ? null : out;
   }
 
-  /* The path, the drone and the zone volumes are drawn in the scene too, but
-     they are not obstacles. Excluding them by name costs one more render per
-     line crossed; the probes run between two frames, so the entities are
-     hidden there and shown again before the next frame is drawn. */
-  const entities = [];
-  for (let i = 0; i < scene.primitives.length; i++) {
-    const p = scene.primitives.get(i);
-    if (p instanceof Cesium.PrimitiveCollection) entities.push(p);
-  }
-  const show = (on) => entities.forEach((p) => (p.show = on));
-  const stopHiding = scene.postRender.addEventListener(() => show(false));
-  const stopShowing = scene.preUpdate.addEventListener(() => show(true));
   try {
-    await Promise.all(Array.from({ length: PROBE_PARALLEL }, worker));
+    return await Promise.race([probeAll(), interrupted]);
   } finally {
-    stopHiding();
-    stopShowing();
-    show(true);
+    stopped = true;
+    cleanup.forEach((f) => f());
   }
-  return next < positions.length || misses > maxMisses ? null : out;
 }
 
 function finishReport(obstacles) {
@@ -307,9 +334,6 @@ function finishReport(obstacles) {
     feas.className = 'tb-verdict show v-AUTH';
   }
   if (btn) btn.disabled = !sim.flightReportData;
-  drawZoneVolumes();
-  const zbtn = document.getElementById('btnZones');
-  if (zbtn) zbtn.disabled = !sim.zoneEntities.length;
 }
 
 /* Flight geography widened by the contingency buffer, as a turf feature (null
